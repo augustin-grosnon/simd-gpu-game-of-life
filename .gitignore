@@ -1,0 +1,12 @@
+.vscode
+build
+game_of_life
+compile_commands.json
+patterns
+perf.data*
+.github
+.mypy_cache
+results.png
+results.csv
+.xmake
+architecture-flowchart.md
