@@ -4,7 +4,7 @@
 #define UNIFORM_RANDOM_INIT
 
 #ifndef USE_AVX512
-// #define USE_AVX512
+#define USE_AVX512
 #endif
 
 // #define FIXED_SEED

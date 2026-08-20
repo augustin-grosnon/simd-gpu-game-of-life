@@ -65,7 +65,7 @@ namespace gol::engine
         static auto ones() -> mxi                      { return _mm512_set1_epi64(-1LL); }
         static auto set1(const uint64_t x) -> mxi     { return _mm512_set1_epi64(static_cast<std::int64_t>(x)); }
 
-        // static auto load(const void *const p) -> mxi { return _mm512_load_si512(p); } // TODO: but back aligned versions
+        // static auto load(const void *const p) -> mxi { return _mm512_load_si512(p); } // TODO: put back aligned versions (currently causing memory issues, probably a misalignment?)
         // void store(void *const p) const      { _mm512_store_si512(p, v); }
         static auto load(const void *const p) -> mxi { return _mm512_loadu_si512(p); }
         void store(void *const p) const      { _mm512_storeu_si512(p, v); }
