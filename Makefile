@@ -1,7 +1,7 @@
 CXX         = g++
-CXXFLAGS    = -std=c++23 -O3 -flto -Wall -Wextra -march=native -mfma -ffast-math -funroll-loops
-DEBUG_FLAGS = -std=c++23 -O0 -Wall -Wextra -g -fsanitize=address -fsanitize=undefined
-LDFLAGS     = -lGL -lGLEW -lglfw -ltbb -lOpenCL -lGLX
+CXXFLAGS    = -std=c++23 -O3 -flto -Wall -Wextra -march=native -mavx512f -mfma -ffast-math -funroll-loops
+DEBUG_FLAGS = -std=c++23 -O0 -Wall -Wextra -mavx512f -g -fsanitize=address -fsanitize=undefined
+LDFLAGS     = -lGL -lGLEW -lglfw -ltbb
 
 INCLUDE_DIRS := include include/core include/engine include/graphics include/game
 SRC_DIRS     := src src/core src/engine src/graphics src/game
@@ -13,6 +13,8 @@ OBJECTS  := $(patsubst %.cpp,$(BUILDDIR)/%.o,$(SOURCES))
 MAIN_SRC := src/main.cpp
 NONMAIN_SOURCES := $(filter-out $(MAIN_SRC),$(SOURCES))
 NONMAIN_OBJECTS := $(patsubst %.cpp,$(BUILDDIR)/%.o,$(NONMAIN_SOURCES))
+BENCH_SRCS := tools/bench/simBench.cpp
+BENCH_BIN  := $(BUILDDIR)/sim-bench
 
 NAME = game_of_life
 
@@ -51,4 +53,14 @@ debug: fclean
 	@echo -e "$(YELLOW)[DEBUG]$(RESET) Building in debug mode"
 	@$(MAKE) CXXFLAGS="$(DEBUG_FLAGS)" -s
 
-.PHONY: all clean fclean re dirs
+build_bench: dirs $(BENCH_BIN)
+
+$(BENCH_BIN): $(NONMAIN_OBJECTS) $(BENCH_SRCS)
+	@echo -e "$(YELLOW)[CXX]$(RESET) Compiling bench $<"
+	@$(CXX) $(CXXFLAGS) $(EXTRA_DEFINES) $(INCLUDES) $(NONMAIN_OBJECTS) $(BENCH_SRCS) -o $@ $(LDFLAGS)
+
+run_bench:
+	@echo -e "$(GREEN)[RUN]$(RESET) Running benchmark..."
+	@python3 ./tools/bench/run_all.py
+
+.PHONY: all clean fclean re dirs bench build_bench run_bench
