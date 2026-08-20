@@ -1,6 +1,7 @@
 #include "Shader.hpp"
 
 #include <cstddef>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -59,7 +60,8 @@ auto Shader::create(const std::string &vsSrc, const std::string &fsSrc) -> bool
     GLuint fs = 0;
     GLuint program = 0;
 
-    try {
+    try
+    {
         vs = compile(GL_VERTEX_SHADER, vsSrc);
         fs = compile(GL_FRAGMENT_SHADER, fsSrc);
 
@@ -84,7 +86,9 @@ auto Shader::create(const std::string &vsSrc, const std::string &fsSrc) -> bool
 
         _id = program;
         return true;
-    } catch (...) {
+    }
+    catch (...)
+    {
         if (vs != 0u)
         {
             glDeleteShader(vs);

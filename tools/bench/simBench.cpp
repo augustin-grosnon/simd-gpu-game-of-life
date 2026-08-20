@@ -13,10 +13,9 @@
 auto main(int argc, char **argv) -> int
 {
     int iterations = argc > 1 ? std::stoi(argv[1]) : 10000;
-    int species = argc > 2 ? std::stoi(argv[2]) : 10;
 
     gol::engine::Simulation sim;
-    if (!sim.initHeadless(species, std::nullopt)) {
+    if (!sim.initHeadless(std::nullopt)) {
         std::cerr << "Simulation init failed" << '\n';
         return 1;
     }

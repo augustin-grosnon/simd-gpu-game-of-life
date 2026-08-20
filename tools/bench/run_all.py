@@ -53,8 +53,8 @@ def parse_bench_output(out: str):
     return median, mean
 
 
-def run_bench(iterations: int, species: int):
-    p = subprocess.run([str(BENCH_BIN), str(iterations), str(species)], capture_output=True, text=True)
+def run_bench(iterations: int):
+    p = subprocess.run([str(BENCH_BIN), str(iterations)], capture_output=True, text=True)
     if p.returncode != 0:
         print('bench failed:')
         print(p.stdout)
@@ -67,7 +67,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--iter', type=int, default=10000)
     ap.add_argument('--repeats', type=int, default=5)
-    ap.add_argument('--species', type=int, default=10)
     ap.add_argument('--out', type=str, default='tools/bench/results.csv')
     ap.add_argument('--plot', type=str, default='tools/bench/results.png')
     args = ap.parse_args()
@@ -102,7 +101,7 @@ def main():
             means = []
             for r in range(1, args.repeats + 1):
                 print(f'Run {r}/{args.repeats} for {name}')
-                med, mea = run_bench(args.iter, args.species)
+                med, mea = run_bench(args.iter)
                 if med is None or mea is None:
                     print('Failed to parse bench output; aborting')
                     raise SystemExit(1)

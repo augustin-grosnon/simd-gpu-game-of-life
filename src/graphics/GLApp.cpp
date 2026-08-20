@@ -1,4 +1,5 @@
 #include "GLApp.hpp"
+#include "Logger.hpp"
 
 #include <iostream>
 #include <string>
@@ -7,6 +8,7 @@
 #include <GLFW/glfw3.h>
 
 using gol::graphics::GLApp;
+using gol::core::Logger;
 
 void GLApp::noopErrorCallback(int /*unused*/, const char* /*unused*/) {}
 
@@ -39,11 +41,11 @@ auto GLApp::init(int w, int h, const std::string &title) -> bool
         return false;
     }
 
-    std::cout << "OpenGL version: "
+    Logger::debug() << "OpenGL version: "
             << glGetString(GL_VERSION)
             << '\n';
 
-    std::cout << "GLSL version: "
+    Logger::debug() << "GLSL version: "
             << glGetString(GL_SHADING_LANGUAGE_VERSION)
             << '\n';
 

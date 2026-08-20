@@ -15,8 +15,6 @@ auto Error::getMessage(Code code) -> std::string
 {
     switch (code)
     {
-        case Code::InvalidParameter:
-            return "Error: Number of species must be between 5 and 10";
         case Code::GLInit:
             return "Error: OpenGL Initialization Failed";
         case Code::RendererInit:

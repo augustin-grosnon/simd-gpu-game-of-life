@@ -19,33 +19,34 @@ namespace gol::engine
 
         constexpr mxi() = default;
         constexpr mxi(const native x) : v(x) {}
-        constexpr operator native() const { return v; }
+        constexpr explicit operator native() const { return v; }
 
-        static inline mxi zero()                      { return _mm256_setzero_si256(); }
-        static inline mxi ones()                      { return _mm256_set1_epi64x(-1LL); }
-        static inline mxi set1(const uint64_t x)     { return _mm256_set1_epi64x(static_cast<long long>(x)); }
+        static auto zero() -> mxi                      { return _mm256_setzero_si256(); }
+        static auto ones() -> mxi                      { return _mm256_set1_epi64x(-1LL); }
+        static auto set1(const uint64_t x) -> mxi     { return _mm256_set1_epi64x(static_cast<std::int64_t>(x)); }
 
-        static inline mxi load(const void *const p) { return _mm256_load_si256(static_cast<const native*>(p)); }
-        inline void store(void *const p) const      { _mm256_store_si256(static_cast<native*>(p), v); }
+        static auto load(const void *const p) -> mxi { return _mm256_load_si256(static_cast<const native*>(p)); }
+        void store(void *const p) const      { _mm256_store_si256(static_cast<native*>(p), v); }
 
-        friend inline mxi operator~(const mxi a)              { return _mm256_xor_si256(a.v, ones().v); }
-        friend inline mxi operator|(const mxi a, const mxi b) { return _mm256_or_si256(a.v, b.v); }
-        friend inline mxi operator&(const mxi a, const mxi b) { return _mm256_and_si256(a.v, b.v); }
-        friend inline mxi operator^(const mxi a, const mxi b) { return _mm256_xor_si256(a.v, b.v); }
+        friend auto operator~(const mxi a) -> mxi              { return _mm256_xor_si256(a.v, ones().v); }
+        friend auto operator|(const mxi a, const mxi b) -> mxi { return _mm256_or_si256(a.v, b.v); }
+        friend auto operator&(const mxi a, const mxi b) -> mxi { return _mm256_and_si256(a.v, b.v); }
+        friend auto operator^(const mxi a, const mxi b) -> mxi { return _mm256_xor_si256(a.v, b.v); }
 
-        inline mxi &operator|=(const mxi b) { v = _mm256_or_si256(v, b.v); return *this; }
-        inline mxi &operator&=(const mxi b) { v = _mm256_and_si256(v, b.v); return *this; }
-        inline mxi &operator^=(const mxi b) { v = _mm256_xor_si256(v, b.v); return *this; }
+        auto operator|=(const mxi b) -> mxi & { v = _mm256_or_si256(v, b.v); return *this; }
+        auto operator&=(const mxi b) -> mxi & { v = _mm256_and_si256(v, b.v); return *this; }
+        auto operator^=(const mxi b) -> mxi & { v = _mm256_xor_si256(v, b.v); return *this; }
 
-        friend inline mxi operator<<(const mxi a, const int s) { return _mm256_slli_epi64(a.v, s); }
-        friend inline mxi operator>>(const mxi a, const int s) { return _mm256_srli_epi64(a.v, s); }
+        friend auto operator<<(const mxi a, const int s) -> mxi { return _mm256_slli_epi64(a.v, s); }
+        friend auto operator>>(const mxi a, const int s) -> mxi { return _mm256_srli_epi64(a.v, s); }
 
-        inline mxi &operator<<=(const int s) { v = _mm256_slli_epi64(v, s); return *this; }
-        inline mxi &operator>>=(const int s) { v = _mm256_srli_epi64(v, s); return *this; }
+        auto operator<<=(const int s) -> mxi & { v = _mm256_slli_epi64(v, s); return *this; }
+        auto operator>>=(const int s) -> mxi & { v = _mm256_srli_epi64(v, s); return *this; }
 
-        friend inline mxi andnot(const mxi a, const mxi b) { return _mm256_andnot_si256(a.v, b.v); }
+        friend auto andnot(const mxi a, const mxi b) -> mxi { return _mm256_andnot_si256(a.v, b.v); }
 
-        inline bool testz() const { return _mm256_testz_si256(v, v) != 0; }
+        [[nodiscard]]
+        auto testz() const -> bool { return _mm256_testz_si256(v, v) != 0; }
     };
 #else
     template<>
@@ -63,10 +64,11 @@ namespace gol::engine
 
         static auto ones() -> mxi                      { return _mm512_set1_epi64(-1LL); }
         static auto set1(const uint64_t x) -> mxi     { return _mm512_set1_epi64(static_cast<std::int64_t>(x)); }
-#endif
 
-        static auto load(const void *const p) -> mxi { return _mm512_load_si512(p); }
-        void store(void *const p) const      { _mm512_store_si512(p, v); }
+        // static auto load(const void *const p) -> mxi { return _mm512_load_si512(p); } // TODO: but back aligned versions
+        // void store(void *const p) const      { _mm512_store_si512(p, v); }
+        static auto load(const void *const p) -> mxi { return _mm512_loadu_si512(p); }
+        void store(void *const p) const      { _mm512_storeu_si512(p, v); }
 
         friend auto operator~(const mxi a) -> mxi              { return _mm512_xor_si512(a.v, ones().v); }
         friend auto operator|(const mxi a, const mxi b) -> mxi { return _mm512_or_si512(a.v, b.v); }
@@ -88,6 +90,7 @@ namespace gol::engine
         [[nodiscard]]
         auto testz() const -> bool { return _mm512_test_epi64_mask(v, v) == 0; }
     };
+#endif
 
     using m256i = mxi<256>;
 #ifdef USE_AVX512

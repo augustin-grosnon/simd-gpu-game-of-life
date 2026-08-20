@@ -25,11 +25,11 @@
 #include <tbb/spin_mutex.h>
 #include <tbb/task_arena.h>
 
+
 namespace gol::engine
 {
     using gol::core::HEIGHT;
     using gol::core::BLOCKS_PER_ROW;
-    using gol::core::MAX_SPECIES;
     using gol::graphics::Renderer;
 
 #ifndef WRAP_AROUND
@@ -58,16 +58,15 @@ namespace gol::engine
         int centerX;
         int centerY;
         int patchSize;
-        uint8_t species;
         bool dense;
-        bool randomSpecies;
+        bool dead;
     };
 
     class Simulation
     {
         public:
-            auto init(Renderer &r, int numSpecies, std::optional<std::string> patternFile = std::nullopt) -> bool;
-            auto initHeadless(int numSpecies, std::optional<std::string> patternFile = std::nullopt) -> bool;
+            auto init(Renderer &r, std::optional<std::string> patternFile = std::nullopt) -> bool;
+            auto initHeadless(std::optional<std::string> patternFile = std::nullopt) -> bool;
             void step();
             void stepBy(size_t steps);
             void updateTexture();
@@ -77,7 +76,7 @@ namespace gol::engine
             auto getAliveCellCount() const -> size_t;
             auto getCurrentStep() const -> size_t;
             auto getLastStepTime() const -> double;
-            void placeCells(int centerX, int centerY, int patchSize, uint8_t species, bool dense, bool randomSpecies);
+            void placeCells(int centerX, int centerY, int patchSize, bool dense, bool dead);
             void processPendingCellPlacements();
 
             auto tryEnqueueCellPlacement(const CellPlacementRequest &request) -> bool;
@@ -96,17 +95,16 @@ namespace gol::engine
             static auto parseRLEHeader(const std::string &line, int &gridWidth, int &gridHeight, int &x, int &y, int &xOffset, int &yOffset) -> bool;
             auto processRLECell(char c, int &count, int &x, int &y, int xOffset, int yOffset) -> bool;
             static inline void addMaskVec(SIMDBlock m, SIMDBlock &c1, SIMDBlock &c2, SIMDBlock &c4);
-            inline void applyRules(unsigned char species, int y, int bx);
-            inline void resolveConflictsForRowBlock(int y0, int y1);
-            static inline void setCell(AlignedRow *grid, int species, int y, int x, bool alive);
-            static inline void setBlock(AlignedRow *grid, int species, int y, int bx, Block value);
-            static inline auto getBlock(const AlignedRow *grid, int species, int y, int bx) -> Block;
-            static inline auto getGridRowPtr(AlignedRow *grid, int species, int y, int bx) -> Block *;
+            inline void applyRules(int y, int bx);
+            static inline void setCell(AlignedRow *grid, int y, int x, bool alive);
+            static inline void setBlock(AlignedRow *grid, int y, int bx, Block value);
+            static inline auto getBlock(const AlignedRow *grid, int y, int bx) -> Block;
+            static inline auto getGridRowPtr(AlignedRow *grid, int y, int bx) -> Block *;
             void forceUpdateTexture();
             void executeCellPlacement(const CellPlacementRequest &request);
 #ifdef ENABLE_DIRTY_TRACKING
-            inline void markBlockDirty(int species, int y, int bx);
-            inline auto isBlockDirty(int species, int y, int bx) const -> bool;
+            inline void markBlockDirty(int y, int bx);
+            inline auto isBlockDirty(int y, int bx) const -> bool;
             inline void markTextureDirty(int y, int bx);
             inline auto isTextureDirty(int y, int bx) const -> bool;
             void resetDirtyFlags();
@@ -119,7 +117,6 @@ namespace gol::engine
 #endif
 
             Renderer *_rdr = nullptr;
-            unsigned char _numSpecies = 0;
             GLuint _tex = 0;
 
             unsigned char *_texData = nullptr;

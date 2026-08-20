@@ -33,7 +33,6 @@
 using gol::engine::Simulation;
 using gol::engine::Block;
 using gol::graphics::Renderer;
-using gol::core::Error;
 using gol::core::Logger;
 using gol::core::WIDTH;
 using gol::core::HEIGHT;
@@ -43,14 +42,12 @@ using gol::core::HISTORY_CHECKPOINT_INTERVAL;
 using gol::core::HISTORY_MAX_SIZE;
 #endif
 
-auto Simulation::init(Renderer &r, int numSpecies, std::optional<std::string> patternFile) -> bool
+auto Simulation::init(Renderer &r, std::optional<std::string> patternFile) -> bool
 {
     _rdr = &r;
-    _numSpecies = numSpecies;
 
-    size_t totalRows = _numSpecies * GRID_HEIGHT;
-    _grids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * totalRows));
-    _nextGrids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * totalRows));
+    _grids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * GRID_HEIGHT));
+    _nextGrids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * GRID_HEIGHT));
 
     if ((_grids == nullptr) || (_nextGrids == nullptr)) {
         if (_grids != nullptr)
@@ -66,13 +63,13 @@ auto Simulation::init(Renderer &r, int numSpecies, std::optional<std::string> pa
         return false;
     }
 
-    std::memset(_grids, 0, sizeof(AlignedRow) * totalRows);
-    std::memset(_nextGrids, 0, sizeof(AlignedRow) * totalRows);
+    std::memset(_grids, 0, sizeof(AlignedRow) * GRID_HEIGHT);
+    std::memset(_nextGrids, 0, sizeof(AlignedRow) * GRID_HEIGHT);
 
     _texData = new unsigned char[WIDTH * HEIGHT]();
 
 #ifdef ENABLE_DIRTY_TRACKING
-    size_t dirtyFlagsSize = _numSpecies * HEIGHT * BLOCKS_PER_ROW;
+    size_t dirtyFlagsSize = HEIGHT * BLOCKS_PER_ROW;
     _dirtyFlags = new bool[dirtyFlagsSize]();
 
     size_t textureDirtySize = HEIGHT * BLOCKS_PER_ROW;
@@ -114,7 +111,7 @@ auto Simulation::init(Renderer &r, int numSpecies, std::optional<std::string> pa
     }
 
 #ifdef ENABLE_DIRTY_TRACKING
-    std::memset(_dirtyFlags, true, _numSpecies * HEIGHT * BLOCKS_PER_ROW * sizeof(bool));
+    std::memset(_dirtyFlags, true, HEIGHT * BLOCKS_PER_ROW * sizeof(bool));
     for (int y = 0; y < HEIGHT; ++y)
     {
         for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx)
@@ -139,14 +136,12 @@ auto Simulation::init(Renderer &r, int numSpecies, std::optional<std::string> pa
     return _tex != 0;
 }
 
-auto Simulation::initHeadless(int numSpecies, std::optional<std::string> patternFile) -> bool
+auto Simulation::initHeadless(std::optional<std::string> patternFile) -> bool
 {
     _rdr = nullptr;
-    _numSpecies = numSpecies;
 
-    size_t totalRows = _numSpecies * GRID_HEIGHT;
-    _grids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * totalRows));
-    _nextGrids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * totalRows));
+    _grids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * GRID_HEIGHT));
+    _nextGrids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * GRID_HEIGHT));
 
     if ((_grids == nullptr) || (_nextGrids == nullptr)) {
         if (_grids != nullptr)
@@ -162,13 +157,13 @@ auto Simulation::initHeadless(int numSpecies, std::optional<std::string> pattern
         return false;
     }
 
-    std::memset(_grids, 0, sizeof(AlignedRow) * totalRows);
-    std::memset(_nextGrids, 0, sizeof(AlignedRow) * totalRows);
+    std::memset(_grids, 0, sizeof(AlignedRow) * GRID_HEIGHT);
+    std::memset(_nextGrids, 0, sizeof(AlignedRow) * GRID_HEIGHT);
 
     _texData = new unsigned char[WIDTH * HEIGHT]();
 
 #ifdef ENABLE_DIRTY_TRACKING
-    size_t dirtyFlagsSize = _numSpecies * HEIGHT * BLOCKS_PER_ROW;
+    size_t dirtyFlagsSize = HEIGHT * BLOCKS_PER_ROW;
     _dirtyFlags = new bool[dirtyFlagsSize]();
 
     size_t textureDirtySize = HEIGHT * BLOCKS_PER_ROW;
@@ -209,7 +204,7 @@ auto Simulation::initHeadless(int numSpecies, std::optional<std::string> pattern
     }
 
 #ifdef ENABLE_DIRTY_TRACKING
-    std::memset(_dirtyFlags, true, _numSpecies * HEIGHT * BLOCKS_PER_ROW * sizeof(bool));
+    std::memset(_dirtyFlags, true, HEIGHT * BLOCKS_PER_ROW * sizeof(bool));
     for (int y = 0; y < HEIGHT; ++y)
     {
         for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx)
@@ -243,13 +238,12 @@ void Simulation::initializeRandomGrids()
 #endif
 
 #ifdef UNIFORM_RANDOM_INIT
-    std::uniform_int_distribution<int> speciesDist(0, _numSpecies - 1);
 
     for (int y = 0; y < HEIGHT; ++y)
     {
         for (int x = 0; x < WIDTH; ++x)
         {
-            setCell(_grids, speciesDist(rng), y, x, true);
+            setCell(_grids, y, x, true);
         }
     }
 #else
@@ -259,7 +253,6 @@ void Simulation::initializeRandomGrids()
     std::uniform_real_distribution<double> aliveProbDist(0, 1);
     std::uniform_int_distribution<int> xPosDist(0, WIDTH - 1);
     std::uniform_int_distribution<int> yPosDist(0, HEIGHT - 1);
-    std::uniform_int_distribution<int> speciesDist(0, _numSpecies - 1);
 
     int numPatches = patchCountDist(rng);
     for (int p = 0; p < numPatches; ++p) {
@@ -275,7 +268,7 @@ void Simulation::initializeRandomGrids()
                 if (nx < 0 || nx >= WIDTH || ny < 0 || ny >= HEIGHT) continue;
 
                 if (aliveProbDist(rng) < 0.5)
-                    setCell(_grids, speciesDist(rng), ny, nx, true);
+                    setCell(_grids, ny, nx, true);
             }
         }
     }
@@ -366,7 +359,7 @@ auto Simulation::processRLECell(const char c, int &count, int &x, int &y, const 
         const int gx = x + xOffset;
         const int gy = y + yOffset;
         if (c == 'o' && gx >= 0 && gx < WIDTH && gy >= 0 && gy < HEIGHT) {
-            setCell(_grids, 0, gy, gx, true);
+            setCell(_grids, gy, gx, true);
         } else if (c == 'o') {
             Logger::error() << "Pattern exceeds grid bounds at (" << gx << ", " << gy << ")" << '\n';
             return false;
@@ -387,16 +380,16 @@ inline void Simulation::addMaskVec(const SIMDBlock m, SIMDBlock &c1, SIMDBlock &
     c2 |= carry;
 }
 
-inline void Simulation::applyRules(const unsigned char species, const int y, const int bx)
+inline void Simulation::applyRules(const int y, const int bx)
 {
 #ifdef WRAP_AROUND
-    const Block * __restrict abovePtr = getGridRowPtr(_grids, species, (y - 1 + GRID_HEIGHT) % GRID_HEIGHT, bx);
-    const Block * __restrict belowPtr = getGridRowPtr(_grids, species, (y + 1) % GRID_HEIGHT, bx);
+    const Block * __restrict abovePtr = getGridRowPtr(_grids, (y - 1 + GRID_HEIGHT) % GRID_HEIGHT, bx);
+    const Block * __restrict belowPtr = getGridRowPtr(_grids, (y + 1) % GRID_HEIGHT, bx);
 #else
-    const Block * __restrict abovePtr = getGridRowPtr(_grids, species, y - 1, bx);
-    const Block * __restrict belowPtr = getGridRowPtr(_grids, species, y + 1, bx);
+    const Block * __restrict abovePtr = getGridRowPtr(_grids, y - 1, bx);
+    const Block * __restrict belowPtr = getGridRowPtr(_grids, y + 1, bx);
 #endif
-    const Block * __restrict herePtr = getGridRowPtr(_grids, species, y, bx);
+    const Block * __restrict herePtr = getGridRowPtr(_grids, y, bx);
 
     const SIMDBlock curVec = SIMDBlock::load(herePtr);
     const SIMDBlock leftLoad = SIMDBlock::load(herePtr - 1);
@@ -448,126 +441,23 @@ inline void Simulation::applyRules(const unsigned char species, const int y, con
         {
             if (changedBlocks[lane] != 0)
             {
-                markBlockDirty(species, y, bx + lane);
+                markBlockDirty(y, bx + lane);
             }
         }
     }
 #endif
 
-    nextA.store(getGridRowPtr(_nextGrids, species, y, bx));
+    nextA.store(getGridRowPtr(_nextGrids, y, bx));
 }
 
-// TODO: optimize with SIMD
-inline void Simulation::resolveConflictsForRowBlock(const int y0, const int y1)
-{
-#ifndef ENABLE_HISTORY
-    auto &rng = _threadLocalRNG.local();
-#endif
-
-    Block next[16];
-    Block survivors[16];
-    Block resolved[16];
-    Block newCells[16];
-
-    for (int y = y0; y < y1; ++y) {
-        for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx) {
-#ifdef ENABLE_DIRTY_TRACKING
-            bool anyDirty = false;
-            for (int s = 0; s < _numSpecies && !anyDirty; ++s)
-            {
-                if (isBlockDirty(s, y, bx)) [[likely]]
-                {
-                    anyDirty = true;
-                }
-            }
-
-            if (!anyDirty) [[unlikely]]
-            {
-                continue;
-            }
-#endif
-            Block previouslyOccupiedMask = 0;
-            Block survivorsMask = 0;
-            Block birthCandidatesMask = 0;
-
-            for (int s = 0; s < _numSpecies; ++s) {
-                const Block p = getBlock(_grids, s, y, bx);
-                const Block n = getBlock(_nextGrids, s, y, bx);
-                next[s] = n;
-
-                const Block surv = p & n;
-                survivors[s] = surv;
-                survivorsMask |= surv;
-                previouslyOccupiedMask |= p;
-                resolved[s] = 0;
-            }
-
-            if (survivorsMask == 0 && previouslyOccupiedMask == 0) [[unlikely]]
-            {
-                continue;
-            }
-
-            for (int s = 0; s < _numSpecies; ++s) {
-                const Block newBits = next[s] & ~previouslyOccupiedMask;
-                newCells[s] = newBits;
-                birthCandidatesMask |= newBits;
-            }
-
-            if ((birthCandidatesMask | survivorsMask) == 0) [[unlikely]]
-            {
-                continue;
-            }
-
-            Block pending = birthCandidatesMask;
-            while (pending != 0u)
-            {
-                const Block bit = pending & -pending;
-                pending &= pending - 1;
-
-                int winner = -1;
-#ifndef ENABLE_HISTORY
-                int count = 0;
-#endif
-
-                for (int s = 0; s < _numSpecies; ++s) {
-                    if ((newCells[s] & bit) != 0u) [[likely]] {
-#ifdef ENABLE_HISTORY
-                        winner = s;
-#else
-                        ++count;
-                        if (rng.randomUpto(count) == 0) [[unlikely]]
-                        {
-                            winner = s;
-                        }
-#endif
-                    }
-                }
-                if (winner >= 0)
-                {
-                    resolved[winner] |= bit;
-                }
-            }
-
-            for (int s = 0; s < _numSpecies; ++s) {
-                const Block bits = survivors[s] | resolved[s];
-                setBlock(_nextGrids, s, y, bx, bits);
-            }
-
-#ifdef ENABLE_DIRTY_TRACKING
-            markTextureDirty(y, bx);
-#endif
-        }
-    }
-}
-
-inline void Simulation::setCell(AlignedRow *const grid, const int species, const int y, const int x, const bool alive)
+inline void Simulation::setCell(AlignedRow *const grid, const int y, const int x, const bool alive)
 {
     const int bx = x >> 6;
     const int bit = x & 63;
     const int gridY = y + VERTICAL_PADDING;
     const int gridBx = bx + HORIZONTAL_PADDING;
 
-    AlignedRow &row = grid[(species * GRID_HEIGHT) + gridY];
+    AlignedRow &row = grid[gridY];
     if (alive)
     {
         row.data[gridBx] |= (1ULL << bit);
@@ -578,19 +468,19 @@ inline void Simulation::setCell(AlignedRow *const grid, const int species, const
     }
 }
 
-inline void Simulation::setBlock(AlignedRow *const grid, const int species, const int y, const int bx, const Block value)
+inline void Simulation::setBlock(AlignedRow *const grid, const int y, const int bx, const Block value)
 {
-    grid[(species * GRID_HEIGHT) + (y + VERTICAL_PADDING)].data[bx + HORIZONTAL_PADDING] = value;
+    grid[y + VERTICAL_PADDING].data[bx + HORIZONTAL_PADDING] = value;
 }
 
-inline auto Simulation::getGridRowPtr(AlignedRow *const grid, const int species, const int y, const int bx) -> Block *
+inline auto Simulation::getGridRowPtr(AlignedRow *const grid, const int y, const int bx) -> Block *
 {
-    return &grid[(species * GRID_HEIGHT) + (y + VERTICAL_PADDING)].data[bx + HORIZONTAL_PADDING];
+    return &grid[y + VERTICAL_PADDING].data[bx + HORIZONTAL_PADDING];
 }
 
-inline auto Simulation::getBlock(const AlignedRow *const grid, const int species, const int y, const int bx) -> Block
+inline auto Simulation::getBlock(const AlignedRow *const grid, const int y, const int bx) -> Block
 {
-    return grid[(species * GRID_HEIGHT) + (y + VERTICAL_PADDING)].data[bx + HORIZONTAL_PADDING];
+    return grid[y + VERTICAL_PADDING].data[bx + HORIZONTAL_PADDING];
 }
 
 void Simulation::step()
@@ -601,25 +491,22 @@ void Simulation::step()
         tbb::parallel_for(
             tbb::blocked_range<int>(0, HEIGHT, 32),
             [this](const tbb::blocked_range<int> &range) -> void {
-                for (int s = 0; s < _numSpecies; ++s) {
-                    for (int y = range.begin(); y < range.end(); ++y) {
-                        if (y + 1 < range.end()) [[likely]]
-                        {
-                            __builtin_prefetch(getGridRowPtr(_grids, s, y + 1, 0), 0, 3);
-                        }
-#ifdef USE_AVX512
-                        applyRules(s, y, 0);
-                        applyRules(s, y, 8);
-#else
-                        applyRules(s, y, 0);
-                        applyRules(s, y, 4);
-                        applyRules(s, y, 8);
-                        applyRules(s, y, 12);
-#endif
+                for (int y = range.begin(); y < range.end(); ++y)
+                {
+                    if (y + 1 < range.end()) [[likely]]
+                    {
+                        __builtin_prefetch(getGridRowPtr(_grids, y + 1, 0), 0, 3);
                     }
+#ifdef USE_AVX512
+                    applyRules(y, 0);
+                    applyRules(y, 8);
+#else
+                    applyRules(y, 0);
+                    applyRules(y, 4);
+                    applyRules(y, 8);
+                    applyRules(y, 12);
+#endif
                 }
-
-                resolveConflictsForRowBlock(range.begin(), range.end());
             }
         );
     });
@@ -654,16 +541,15 @@ void Simulation::stepBy(const size_t steps)
 
 void Simulation::randomizeGrid()
 {
-    size_t totalRows = _numSpecies * GRID_HEIGHT;
-    std::memset(_grids, 0, sizeof(AlignedRow) * totalRows);
-    std::memset(_nextGrids, 0, sizeof(AlignedRow) * totalRows);
+    std::memset(_grids, 0, sizeof(AlignedRow) * GRID_HEIGHT);
+    std::memset(_nextGrids, 0, sizeof(AlignedRow) * GRID_HEIGHT);
 
     initializeRandomGrids();
 
     _currentStep = 0;
 
 #ifdef ENABLE_DIRTY_TRACKING
-    std::memset(_dirtyFlags, true, _numSpecies * HEIGHT * BLOCKS_PER_ROW * sizeof(bool));
+    std::memset(_dirtyFlags, true, HEIGHT * BLOCKS_PER_ROW * sizeof(bool));
     for (int y = 0; y < HEIGHT; ++y)
     {
         for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx)
@@ -711,8 +597,7 @@ void Simulation::goToStep(size_t targetStep)
 
     const auto &cp = _checkpoints[cpIndex];
 
-    size_t totalRows = _numSpecies * GRID_HEIGHT;
-    std::memcpy(_grids, cp.grids, sizeof(AlignedRow) * totalRows);
+    std::memcpy(_grids, cp.grids, sizeof(AlignedRow) * GRID_HEIGHT);
 
     _currentStep = cp.step;
 
@@ -758,15 +643,14 @@ void Simulation::stepBackBy(size_t steps)
 
 void Simulation::saveCheckpoint()
 {
-    size_t totalRows = _numSpecies * GRID_HEIGHT;
-    auto *checkpointGrids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * totalRows));
+    auto *checkpointGrids = static_cast<AlignedRow*>(aligned_alloc(64, sizeof(AlignedRow) * GRID_HEIGHT));
 
     if (checkpointGrids == nullptr) {
         Logger::error() << "Failed to allocate memory for checkpoint" << '\n';
         return;
     }
 
-    std::memcpy(checkpointGrids, _grids, sizeof(AlignedRow) * totalRows);
+    std::memcpy(checkpointGrids, _grids, sizeof(AlignedRow) * GRID_HEIGHT);
 
     _checkpoints.push_back({ _currentStep, checkpointGrids });
 
@@ -824,24 +708,25 @@ void Simulation::forceUpdateTexture()
 {
     std::fill(_texData, _texData + (WIDTH * HEIGHT), 0);
 
-    _cellUpdateArena->execute([this] -> void {
+    _cellUpdateArena->execute([this] -> void
+    {
         tbb::parallel_for(
             tbb::blocked_range<int>(0, HEIGHT, 32),
-            [this](const tbb::blocked_range<int>& range) -> void {
-                for (int y = range.begin(); y < range.end(); ++y) {
-                    for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx) {
-
-                        for (int s = 0; s < _numSpecies; ++s) {
-                            Block bits = getBlock(_grids, s, y, bx);
-                            while (bits) {
-                                Block bit = bits & -bits;
-                                bits &= bits - 1;
-                                int bitIndex = __builtin_ctzll(bit);
-                                int x = (bx * 64) + bitIndex;
-                                if (x >= 0 && x < WIDTH)
-                                {
-                                    _texData[(y * WIDTH) + x] = static_cast<unsigned char>(s + 1);
-                                }
+            [this](const tbb::blocked_range<int>& range) -> void
+            {
+                for (int y = range.begin(); y < range.end(); ++y)
+                {
+                    for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx)
+                    {
+                        Block bits = getBlock(_grids, y, bx);
+                        while (bits) {
+                            Block bit = bits & -bits;
+                            bits &= bits - 1;
+                            int bitIndex = __builtin_ctzll(bit);
+                            int x = (bx * 64) + bitIndex;
+                            if (x >= 0 && x < WIDTH)
+                            {
+                                _texData[(y * WIDTH) + x] = 1;
                             }
                         }
                     }
@@ -861,18 +746,16 @@ void Simulation::updateTexture()
 
     for (int y = 0; y < HEIGHT; ++y) {
         for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx) {
-            for (int s = 0; s < _numSpecies; ++s) {
-                Block bits = getBlock(_grids, s, y, bx);
-                while (bits != 0u)
+            Block bits = getBlock(_grids, y, bx);
+            while (bits != 0u)
+            {
+                Block bit = bits & -bits;
+                bits &= bits - 1;
+                int bitIndex = __builtin_ctzll(bit);
+                int x = (bx * 64) + bitIndex;
+                if (x >= 0 && x < WIDTH)
                 {
-                    Block bit = bits & -bits;
-                    bits &= bits - 1;
-                    int bitIndex = __builtin_ctzll(bit);
-                    int x = (bx * 64) + bitIndex;
-                    if (x >= 0 && x < WIDTH)
-                    {
-                        _texData[(y * WIDTH) + x] = static_cast<unsigned char>(s + 1);
-                    }
+                    _texData[(y * WIDTH) + x] = 1;
                 }
             }
         }
@@ -922,14 +805,11 @@ void Simulation::destroy()
 auto Simulation::getAliveCellCount() const -> size_t
 {
     size_t count = 0;
-    for (int s = 0; s < _numSpecies; ++s)
+    for (int y = 0; y < HEIGHT; ++y)
     {
-        for (int y = 0; y < HEIGHT; ++y)
+        for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx)
         {
-            for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx)
-            {
-                count += __builtin_popcountll(getBlock(_grids, s, y, bx));
-            }
+            count += __builtin_popcountll(getBlock(_grids, y, bx));
         }
     }
     return count;
@@ -945,15 +825,14 @@ auto Simulation::getLastStepTime() const -> double
     return _lastStepTime;
 }
 
-void Simulation::placeCells(const int centerX, const int centerY, const int patchSize, const uint8_t species, const bool dense, const bool randomSpecies)
+void Simulation::placeCells(int centerX, int centerY, int patchSize, bool dense, bool dead)
 {
     CellPlacementRequest request{
         .centerX=centerX,
         .centerY=centerY,
         .patchSize=patchSize,
-        .species=species,
         .dense=dense,
-        .randomSpecies=randomSpecies
+        .dead=dead
     };
 
     if (tryEnqueueCellPlacement(request))
@@ -1050,22 +929,16 @@ void Simulation::executeCellPlacement(const CellPlacementRequest &request)
 #ifdef ENABLE_DIRTY_TRACKING
             int bx = x >> 6;
             markTextureDirty(y, bx);
-            for (int s = 0; s < _numSpecies; ++s)
-            {
-                markBlockDirty(s, y, bx);
-            }
+            markBlockDirty(y, bx);
 #endif
 
-            for (int s = 0; s < _numSpecies; ++s) {
-                setCell(_grids, s, y, x, false);
-                setCell(_nextGrids, s, y, x, false);
-            }
-            if (request.species != 0) {
-                int targetSpecies = request.randomSpecies ? rng.randomUpto(_numSpecies) : (request.species - 1);
-                if (targetSpecies >= 0 && targetSpecies < _numSpecies) {
-                    setCell(_grids, targetSpecies, y, x, true);
-                    setCell(_nextGrids, targetSpecies, y, x, true);
-                }
+            setCell(_grids, y, x, false);
+            setCell(_nextGrids, y, x, false);
+
+            if (!request.dead)
+            {
+                setCell(_grids, y, x, true);
+                setCell(_nextGrids, y, x, true);
             }
         }
     }
@@ -1074,19 +947,19 @@ void Simulation::executeCellPlacement(const CellPlacementRequest &request)
 }
 
 #ifdef ENABLE_DIRTY_TRACKING
-inline void Simulation::markBlockDirty(int species, int y, int bx)
+inline void Simulation::markBlockDirty(int y, int bx)
 {
-    if (species >= 0 && species < _numSpecies && y >= 0 && y < HEIGHT && bx >= 0 && bx < BLOCKS_PER_ROW)
+    if (y >= 0 && y < HEIGHT && bx >= 0 && bx < BLOCKS_PER_ROW)
     {
-        _dirtyFlags[(species * HEIGHT * BLOCKS_PER_ROW) + (y * BLOCKS_PER_ROW) + bx] = true;
+        _dirtyFlags[(y * BLOCKS_PER_ROW) + bx] = true;
     }
 }
 
-inline auto Simulation::isBlockDirty(int species, int y, int bx) const -> bool
+inline auto Simulation::isBlockDirty(int y, int bx) const -> bool
 {
-    if (species >= 0 && species < _numSpecies && y >= 0 && y < HEIGHT && bx >= 0 && bx < BLOCKS_PER_ROW)
+    if (y >= 0 && y < HEIGHT && bx >= 0 && bx < BLOCKS_PER_ROW)
     {
-        return _dirtyFlags[(species * HEIGHT * BLOCKS_PER_ROW) + (y * BLOCKS_PER_ROW) + bx];
+        return _dirtyFlags[(y * BLOCKS_PER_ROW) + bx];
     }
     return false;
 }
@@ -1110,7 +983,7 @@ inline auto Simulation::isTextureDirty(int y, int bx) const -> bool
 
 void Simulation::resetDirtyFlags()
 {
-    size_t dirtyFlagsSize = _numSpecies * HEIGHT * BLOCKS_PER_ROW;
+    size_t dirtyFlagsSize = HEIGHT * BLOCKS_PER_ROW;
     std::memset(_dirtyFlags, 0, dirtyFlagsSize * sizeof(bool));
 }
 

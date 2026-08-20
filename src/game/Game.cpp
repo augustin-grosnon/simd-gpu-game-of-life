@@ -32,10 +32,9 @@ using gol::core::WIDTH;
 using gol::core::HEIGHT;
 using gol::core::FPS_LIMIT;
 
-void Game::init(const std::string &title, const int numSpecies, std::optional<std::string> patternFile)
+void Game::init(const std::string &title, std::optional<std::string> patternFile)
 {
     _baseTitle = title;
-    _numSpecies = numSpecies;
 
     if (!_app.init(WIDTH, HEIGHT, title))
     {
@@ -47,7 +46,7 @@ void Game::init(const std::string &title, const int numSpecies, std::optional<st
         throw Error(Error::Code::RendererInit);
     }
 
-    if (!_sim.init(_rdr, numSpecies, std::move(patternFile)))
+    if (!_sim.init(_rdr, std::move(patternFile)))
     {
         throw Error(Error::Code::SimInit);
     }
@@ -91,13 +90,11 @@ void Game::showHelp()
         "H: Display this help menu",
         "L: Show current settings",
         "N: Speedrun mode (run simulation as fast as possible)",
-        "Number keys (1-9,0): Select species for placement",
         "Z: Increase patch size",
         "X: Decrease patch size",
         "C: Reset patch size",
         "V: Toggle random placement mode",
-        "B: Toggle random species mode",
-        "Mouse Left Click: Place cells of selected species (hold to drag)",
+        "Mouse Left Click: Place cells (hold to drag)",
         "Mouse Right Click: Erase cells (hold to drag)"
     };
     for (const auto& line : helpText)
@@ -115,15 +112,12 @@ void Game::showCurrentSettings()
         "Zoom level: " + std::to_string(_rdr.getZoom()),
         "Move speed multiplier: " + std::to_string(_moveSpeedMultiplier),
         "Offset: (" + std::to_string(_rdr.getOffset().first) + ", " + std::to_string(_rdr.getOffset().second) + ")",
-        "Selected species for placement: " + std::to_string(_selectedSpecies),
         "Patch size: " + std::to_string(_patchSize),
         "Random placement mode: " + std::string(_randomPlacement ? "ON" : "OFF"),
-        "Random species mode: " + std::string(_randomSpecies ? "ON" : "OFF"),
         "Alive cells count display: " + std::string(_showAliveCellsCount ? "ON" : "OFF"),
         "FPS uncap: " + std::string(_uncapFPS ? "ON" : "OFF"),
         "Speedrun mode: " + std::string(_controlThread->isSpeedrunMode() ? "ON" : "OFF"),
         "Graphics rendering: " + std::string(_noGraphics ? "OFF" : "ON"),
-        "Number of species: " + std::to_string(_numSpecies),
         "Last simulation step time: " + std::to_string(_sim.getLastStepTime()) + " ms",
         "Alive cells count: " + std::to_string(_sim.getAliveCellCount()),
         "Current simulation step: " + std::to_string(_sim.getCurrentStep())
@@ -165,7 +159,7 @@ void Game::setupKeyListeners()
         {GLFW_KEY_SPACE,     [this]() -> void { _controlThread->togglePause(); }},
         {GLFW_KEY_ENTER,     [this]() -> void { _controlThread->executeStep(); }},
 #ifdef ENABLE_HISTORY
-        {GLFW_KEY_BACKSPACE, [this]() { _controlThread->stepBackward(); }},
+        {GLFW_KEY_BACKSPACE, [this]() -> void { _controlThread->stepBackward(); }},
 #endif
         {GLFW_KEY_UP,        [move]() -> void { move( 0,-1); }},
         {GLFW_KEY_DOWN,      [move]() -> void { move( 0, 1); }},
@@ -198,16 +192,7 @@ void Game::setupKeyListeners()
         {GLFW_KEY_X,         [this]() -> void { _patchSize = std::max(1, _patchSize / 2); }},
         {GLFW_KEY_C,         [this]() -> void { _patchSize = 1; }},
         {GLFW_KEY_V,         [this]() -> void { _randomPlacement.toggle(); }},
-        {GLFW_KEY_B,         [this]() -> void { _randomSpecies.toggle(); }}
     };
-
-    for (int i = 1; i <= _numSpecies; ++i) {
-        int key = GLFW_KEY_0 + (i % 10);
-        _keyActions[key] = [this, i]() -> void {
-            _selectedSpecies = i;
-            Logger::info() << "Selected species: " << _selectedSpecies << '\n';
-        };
-    }
 
     _app.addKeyListener([this](int key, int action) -> void {
         if ((action == GLFW_PRESS || action == GLFW_REPEAT) && _keyActions.contains(key))
@@ -252,8 +237,8 @@ void Game::setupMouseListeners()
 */
 
     _mouseActions = {
-        {GLFW_MOUSE_BUTTON_LEFT,  [this, performPlacement](int gridX, int gridY) -> void { performPlacement(GLFW_MOUSE_BUTTON_LEFT, [this, gridX, gridY]() -> void { _controlThread->requestCellPlacement(gridX, gridY, _patchSize, _selectedSpecies, !_randomPlacement, _randomSpecies); }); }},
-        {GLFW_MOUSE_BUTTON_RIGHT, [this, performPlacement](int gridX, int gridY) -> void { performPlacement(GLFW_MOUSE_BUTTON_RIGHT, [this, gridX, gridY]() -> void { _controlThread->requestCellPlacement(gridX, gridY, _patchSize, 0, !_randomPlacement, false); }); }}
+        {GLFW_MOUSE_BUTTON_LEFT,  [this, performPlacement](int gridX, int gridY) -> void { performPlacement(GLFW_MOUSE_BUTTON_LEFT, [this, gridX, gridY]() -> void { _controlThread->requestCellPlacement(gridX, gridY, _patchSize, !_randomPlacement); }); }},
+        {GLFW_MOUSE_BUTTON_RIGHT, [this, performPlacement](int gridX, int gridY) -> void { performPlacement(GLFW_MOUSE_BUTTON_RIGHT, [this, gridX, gridY]() -> void { _controlThread->requestCellPlacement(gridX, gridY, _patchSize, !_randomPlacement, true); }); }}
     };
 
     _app.addMouseListener([this](int button, int action, [[maybe_unused]] double mx, [[maybe_unused]] double my) -> void {

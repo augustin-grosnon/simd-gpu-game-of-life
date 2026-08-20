@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include <atomic>
-#include <cstdint>
 #include <memory>
 #include <mutex>
 
@@ -106,14 +105,14 @@ void ControlThread::randomizeSimulation()
     _randomize.store(true, std::memory_order_relaxed);
 }
 
-void ControlThread::requestCellPlacement(const int centerX, const int centerY, const int patchSize, const uint8_t species, const bool dense, const bool randomSpecies)
+void ControlThread::requestCellPlacement(int centerX, int centerY, int patchSize, bool dense, bool dead)
 {
     if (_simulation == nullptr)
     {
         return;
     }
 
-    _simulation->placeCells(centerX, centerY, patchSize, species, dense, randomSpecies);
+    _simulation->placeCells(centerX, centerY, patchSize, dense, dead);
 }
 
 void ControlThread::setStepsPerFrame(const int steps)

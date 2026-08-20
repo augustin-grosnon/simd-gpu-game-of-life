@@ -26,7 +26,7 @@ namespace gol::game
     class Game
     {
         public:
-            void init(const std::string &title, int numSpecies, std::optional<std::string> patternFile = std::nullopt);
+            void init(const std::string &title, std::optional<std::string> patternFile = std::nullopt);
             void run();
             void shutdown();
 
@@ -56,7 +56,6 @@ namespace gol::game
             std::unordered_map<int, bool> _mouseButtonsPressed;
 
             std::string _baseTitle;
-            int _numSpecies = 0;
             Flag _running{};
             const float _zoomStep = 0.2f;
             int _moveSpeedMultiplier = 1;
@@ -64,10 +63,8 @@ namespace gol::game
             Flag _uncapFPS{};
             Flag _noGraphics{};
 
-            int _selectedSpecies = 1;
             int _patchSize = 1;
             Flag _randomPlacement{};
-            Flag _randomSpecies{};
             std::unordered_map<int, std::chrono::steady_clock::time_point> _lastPlacementTimes;
             std::chrono::milliseconds _placementCooldown{20};
     };
