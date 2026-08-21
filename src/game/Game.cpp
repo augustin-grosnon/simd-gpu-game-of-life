@@ -111,7 +111,6 @@ void Game::showCurrentSettings()
         "FPS uncap: " + std::string(_uncapFPS ? "ON" : "OFF"),
         "Speedrun mode: " + std::string(_controlThread->isSpeedrunMode() ? "ON" : "OFF"),
         "Graphics rendering: " + std::string(_noGraphics ? "OFF" : "ON"),
-        "Last simulation step time: " + std::to_string(_sim.getLastStepTime()) + " ms",
         "Current simulation step: " + std::to_string(_sim.getCurrentStep())
     };
     for (const auto& line : settings)
@@ -253,14 +252,18 @@ void Game::mainLoop()
     while (!_app.shouldClose() && _running) {
         auto frameStart = std::chrono::high_resolution_clock::now();
 
-        if (_controlThread->isSpeedrunMode()) {
-            if (!_noGraphics) {
+        if (_controlThread->isSpeedrunMode())
+        {
+            if (!_noGraphics)
+            {
                 _sim.updateTexture();
                 renderFrame();
             }
 
             GLApp::poll();
-        } else {
+        }
+        else
+        {
             _controlThread->waitForRenderReady();
 
             if (_app.shouldClose() || !_running)
@@ -268,7 +271,8 @@ void Game::mainLoop()
                 break;
             }
 
-            if (!_noGraphics) {
+            if (!_noGraphics)
+            {
                 _sim.updateTexture();
                 renderFrame();
             }
@@ -333,15 +337,10 @@ void Game::updateWindowTitle(double fps, double sps, const std::chrono::high_res
     std::string fpsString = std::to_string(static_cast<int>(std::round(fps)));
     std::string spsString = std::to_string(static_cast<int>(std::round(sps)));
 
-    std::ostringstream stepTimeStream;
-    stepTimeStream << std::fixed << std::setprecision(2) << _sim.getLastStepTime();
-    std::string lastStepTimeString = stepTimeStream.str();
-
     std::string newTitle = _baseTitle
         + " - FPS: " + fpsString
         + " - SPS: " + spsString
-        + " - Time: " + timeString
-        + " - Last Step Time: " + lastStepTimeString + " ms";
+        + " - Time: " + timeString;
 
     _app.setWindowTitle(newTitle);
 }

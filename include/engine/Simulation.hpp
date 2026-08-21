@@ -63,8 +63,6 @@ namespace gol::engine
             void destroy();
             [[nodiscard]]
             auto getCurrentStep() const -> size_t;
-            [[nodiscard]]
-            auto getLastStepTime() const -> double;
 
 
         private:
@@ -75,11 +73,11 @@ namespace gol::engine
             auto processRLECell(char c, int &count, int &x, int &y, int xOffset, int yOffset) -> bool;
             static inline void addMaskVec(SIMDBlock m, SIMDBlock &c1, SIMDBlock &c2, SIMDBlock &c4);
             inline void applyRules(int y, int bx);
+            // [[gnu::noinline]] void applyRules(int y, int bx);
             static inline void setCell(AlignedRow *grid, int y, int x, bool alive);
             static inline void setBlock(AlignedRow *grid, int y, int bx, Block value);
             static inline auto getBlock(const AlignedRow *grid, int y, int bx) -> Block;
             static inline auto getGridRowPtr(AlignedRow *grid, int y, int bx) -> Block *;
-            void forceUpdateTexture();
 
             Renderer *_rdr = nullptr;
             GLuint _tex = 0;
@@ -90,9 +88,6 @@ namespace gol::engine
 
             AlignedRow *_grids = nullptr;
             AlignedRow *_nextGrids = nullptr;
-
-            double _lastStepTime = 0.0;
-            std::chrono::steady_clock::time_point _lastStepStartTime;
 
             size_t _currentStep = 0;
     };

@@ -10,7 +10,7 @@ namespace gol::graphics
     class SPSCounter
     {
         public:
-            explicit SPSCounter(double windowSeconds = 5.0);
+            explicit SPSCounter(double windowSeconds = 1.0);
             void addSteps(size_t steps);
             void reset();
             auto getSPS() -> double;

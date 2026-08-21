@@ -1,5 +1,5 @@
 CXX         = g++
-CXXFLAGS    = -std=c++23 -O3 -flto -Wall -Wextra -march=native -mavx512f -mfma -ffast-math -funroll-loops
+CXXFLAGS    = -std=c++23 -O3 -flto -Wall -Wextra -march=native -mavx512f -mfma -ffast-math -funroll-loops -g3
 DEBUG_FLAGS = -std=c++23 -O0 -Wall -Wextra -mavx512f -g -fsanitize=address -fsanitize=undefined
 LDFLAGS     = -lGL -lGLEW -lglfw -ltbb
 

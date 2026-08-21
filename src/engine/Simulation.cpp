@@ -16,7 +16,6 @@
 #include <oneapi/tbb/parallel_for.h>
 #include <optional>
 #include <random>
-#include <ratio>
 #include <string>
 
 #include <oneapi/tbb/blocked_range.h>
@@ -76,7 +75,7 @@ auto Simulation::init(Renderer &r, std::optional<std::string> patternFile) -> bo
 
     _tex = _rdr->createTexture(WIDTH, HEIGHT);
 
-    forceUpdateTexture();
+    updateTexture();
 
     return _tex != 0;
 }
@@ -123,7 +122,7 @@ auto Simulation::initHeadless(std::optional<std::string> patternFile) -> bool
 
     _tex = 0;
 
-    forceUpdateTexture();
+    updateTexture();
 
     return true;
 }
@@ -228,7 +227,8 @@ auto Simulation::parseRLEHeader(const std::string &line, int &gridWidth, int &gr
     int xVal = 0;
     int yVal = 0;
 
-    if (sscanf(line.c_str(), "x = %d , y = %d", &xVal, &yVal) != 2) {
+    if (sscanf(line.c_str(), "x = %d , y = %d", &xVal, &yVal) != 2)
+    {
         Logger::error() << "Failed to parse RLE header" << '\n';
         return false;
     }
@@ -362,18 +362,18 @@ inline auto Simulation::getBlock(const AlignedRow *const grid, const int y, cons
 
 void Simulation::step()
 {
-    auto stepStartTime = std::chrono::steady_clock::now();
-
-    _cellUpdateArena->execute([this] -> void {
+    _cellUpdateArena->execute([this] -> void
+        {
         tbb::parallel_for(
             tbb::blocked_range<int>(0, HEIGHT, 32),
             [this](const tbb::blocked_range<int> &range) -> void {
                 for (int y = range.begin(); y < range.end(); ++y)
+                // for (int y = 0; y < HEIGHT; ++y)
                 {
-                    if (y + 1 < range.end()) [[likely]]
-                    {
-                        __builtin_prefetch(getGridRowPtr(_grids, y + 1, 0), 0, 3);
-                    }
+                    // if (y + 1 < range.end()) [[likely]]
+                    // {
+                    //     __builtin_prefetch(getGridRowPtr(_grids, y + 1, 0), 0, 3);
+                    // }
 #ifdef USE_AVX512
                     applyRules(y, 0);
                     applyRules(y, 8);
@@ -389,10 +389,6 @@ void Simulation::step()
     });
 
     std::swap(_grids, _nextGrids);
-
-    auto stepEndTime = std::chrono::steady_clock::now();
-    std::chrono::duration<double, std::milli> dur = stepEndTime - stepStartTime;
-    _lastStepTime = dur.count();
 
     _currentStep++;
 }
@@ -414,7 +410,7 @@ void Simulation::randomizeGrid()
 
     _currentStep = 0;
 
-    forceUpdateTexture();
+    updateTexture();
 }
 
 auto Simulation::texture() const -> GLuint
@@ -422,7 +418,7 @@ auto Simulation::texture() const -> GLuint
     return _tex;
 }
 
-void Simulation::forceUpdateTexture()
+void Simulation::updateTexture()
 {
     std::fill(_texData, _texData + (WIDTH * HEIGHT), 0);
 
@@ -433,11 +429,13 @@ void Simulation::forceUpdateTexture()
             [this](const tbb::blocked_range<int>& range) -> void
             {
                 for (int y = range.begin(); y < range.end(); ++y)
+                // for (int y = 0; y < HEIGHT; ++y)
                 {
                     for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx)
                     {
                         Block bits = getBlock(_grids, y, bx);
-                        while (bits) {
+                        while (bits != 0u)
+                        {
                             Block bit = bits & -bits;
                             bits &= bits - 1;
                             int bitIndex = __builtin_ctzll(bit);
@@ -452,30 +450,6 @@ void Simulation::forceUpdateTexture()
             }
         );
     });
-
-    updateTexture();
-}
-
-void Simulation::updateTexture()
-{
-    std::fill(_texData, _texData + (WIDTH * HEIGHT), 0);
-
-    for (int y = 0; y < HEIGHT; ++y) {
-        for (int bx = 0; bx < BLOCKS_PER_ROW; ++bx) {
-            Block bits = getBlock(_grids, y, bx);
-            while (bits != 0u)
-            {
-                Block bit = bits & -bits;
-                bits &= bits - 1;
-                int bitIndex = __builtin_ctzll(bit);
-                int x = (bx * 64) + bitIndex;
-                if (x >= 0 && x < WIDTH)
-                {
-                    _texData[(y * WIDTH) + x] = 1;
-                }
-            }
-        }
-    }
 
     Renderer::uploadTexture(_tex, _texData);
 }
@@ -498,11 +472,6 @@ void Simulation::destroy()
     }
 
     Renderer::destroyTexture(_tex);
-}
-
-auto Simulation::getLastStepTime() const -> double
-{
-    return _lastStepTime;
 }
 
 auto Simulation::getCurrentStep() const -> size_t
