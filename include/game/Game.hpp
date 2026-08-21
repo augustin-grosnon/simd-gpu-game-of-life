@@ -32,9 +32,6 @@ namespace gol::game
 
         private:
             void setupKeyListeners();
-            void setupMouseListeners();
-            void setupCursorPosListener();
-            auto screenToGrid(double screenX, double screenY) const -> std::pair<int, int>;
 
             static void showHelp();
             void showCurrentSettings();
@@ -57,8 +54,6 @@ namespace gol::game
 
             std::string _baseTitle;
             Flag _running{};
-            const float _zoomStep = 0.2f;
-            int _moveSpeedMultiplier = 1;
             Flag _uncapFPS{};
             Flag _noGraphics{};
 

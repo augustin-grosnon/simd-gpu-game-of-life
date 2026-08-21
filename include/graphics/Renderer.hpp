@@ -3,7 +3,6 @@
 #include "Shader.hpp"
 
 #include <string>
-#include <utility>
 
 #include <GL/glew.h>
 
@@ -15,17 +14,9 @@ namespace gol::graphics
         public:
             auto init() -> bool;
             void drawTexture(GLuint texture);
-            auto createTexture(int w, int h) -> GLuint;
+            static auto createTexture(int w, int h) -> GLuint;
             static void uploadTexture(GLuint tex, const unsigned char *data);
             static void destroyTexture(GLuint &tex);
-            void setOffset(int x, int y);
-            [[nodiscard]]
-            auto getOffset() const -> std::pair<int, int>;
-            void moveBy(int dx, int dy);
-            void setZoom(float z);
-            void zoomBy(float factor);
-            [[nodiscard]]
-            auto getZoom() const -> float;
             void destroy();
 
         private:

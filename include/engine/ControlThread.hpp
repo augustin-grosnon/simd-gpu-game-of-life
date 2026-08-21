@@ -40,8 +40,15 @@ namespace gol::engine
             void stepBackward();
             void randomizeSimulation();
 
+
             void setStepsPerFrame(int steps);
             auto getStepsPerFrame() const -> int;
+
+            void setStepsPerFrameAdditional(int steps);
+            auto getStepsPerFrameAdditional() const -> int;
+
+            auto getTotalStepsPerFrame() const -> int;
+
 
             void toggleSpeedrunMode();
             auto isSpeedrunMode() const -> bool;
@@ -67,6 +74,7 @@ namespace gol::engine
             std::atomic<bool> _stepBackward{false};
             std::atomic<bool> _randomize{false};
             std::atomic<int>  _stepsPerFrame{1};
+            std::atomic<int>  _stepsPerFrameAdditional{0};
             std::atomic<bool> _speedrunMode{false};
 
             mutable tbb::spin_mutex _renderMutex;

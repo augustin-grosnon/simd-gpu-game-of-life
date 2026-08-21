@@ -73,7 +73,7 @@ auto Simulation::init(Renderer &r, std::optional<std::string> patternFile) -> bo
 
     _cellUpdateArena = std::make_unique<tbb::task_arena>(-1, 1, tbb::task_arena::priority::high);
 
-    _tex = _rdr->createTexture(WIDTH, HEIGHT);
+    _tex = Renderer::createTexture(WIDTH, HEIGHT);
 
     updateTexture();
 

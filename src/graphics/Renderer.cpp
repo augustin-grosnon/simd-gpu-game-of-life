@@ -9,7 +9,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <utility>
 
 
 using gol::graphics::Renderer;
@@ -111,54 +110,6 @@ void Renderer::destroyTexture(GLuint &tex)
         glDeleteTextures(1, &tex);
         tex = 0;
     }
-}
-
-void Renderer::setOffset(int x, int y)
-{
-    _offsetX = x;
-    _offsetY = y;
-}
-
-auto Renderer::getOffset() const -> std::pair<int, int>
-{
-    return std::make_pair(_offsetX, _offsetY);
-}
-
-void Renderer::moveBy(int dx, int dy)
-{
-    _offsetX += dx;
-    _offsetY += dy;
-    updateViewAfterZoomOrMove();
-}
-
-void Renderer::setZoom(float z)
-{
-    _zoom = z;
-    updateViewAfterZoomOrMove();
-}
-
-void Renderer::zoomBy(float factor)
-{
-    float oldViewW = static_cast<float>(WIDTH) / _zoom;
-    float oldViewH = static_cast<float>(HEIGHT) / _zoom;
-
-    float centerX = _offsetX + (oldViewW * 0.5f);
-    float centerY = _offsetY + (oldViewH * 0.5f);
-
-    _zoom *= factor;
-
-    float newViewW = static_cast<float>(WIDTH) / _zoom;
-    float newViewH = static_cast<float>(HEIGHT) / _zoom;
-
-    _offsetX = static_cast<int>(centerX - (newViewW * 0.5f));
-    _offsetY = static_cast<int>(centerY - (newViewH * 0.5f));
-
-    updateViewAfterZoomOrMove();
-}
-
-auto Renderer::getZoom() const -> float
-{
-    return _zoom;
 }
 
 void Renderer::updateViewAfterZoomOrMove()

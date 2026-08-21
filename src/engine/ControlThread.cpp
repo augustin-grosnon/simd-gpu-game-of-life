@@ -115,6 +115,21 @@ auto ControlThread::getStepsPerFrame() const -> int
     return _stepsPerFrame.load(std::memory_order_relaxed);
 }
 
+void ControlThread::setStepsPerFrameAdditional(const int steps)
+{
+    _stepsPerFrameAdditional.store(std::max(1, steps), std::memory_order_relaxed);
+}
+
+auto ControlThread::getStepsPerFrameAdditional() const -> int
+{
+    return _stepsPerFrameAdditional.load(std::memory_order_relaxed);
+}
+
+auto ControlThread::getTotalStepsPerFrame() const -> int
+{
+    return _stepsPerFrame.load() + _stepsPerFrameAdditional.load();
+}
+
 void ControlThread::toggleSpeedrunMode()
 {
     bool currentState = _speedrunMode.load(std::memory_order_relaxed);
@@ -212,7 +227,7 @@ void ControlThread::executeSimulationStep()
         return;
     }
 
-    int steps = _stepsPerFrame.load();
+    int steps = _stepsPerFrame.load() + _stepsPerFrameAdditional.load();
     _simulation->stepBy(steps);
     _spsCounter->addSteps(steps);
 }

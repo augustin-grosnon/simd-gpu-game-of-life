@@ -10,7 +10,6 @@
 #include <cmath>
 #include <functional>
 #include <iomanip>
-#include <ios>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -57,8 +56,6 @@ void Game::init(const std::string &title, std::optional<std::string> patternFile
     _fpsCounter = std::make_unique<FPSCounter>(FPS_LIMIT);
 
     setupKeyListeners();
-    setupMouseListeners();
-    setupCursorPosListener();
 
     _running.set();
 }
@@ -103,9 +100,8 @@ void Game::showCurrentSettings()
         "Current Settings:",
         "Simulation is " + std::string(_controlThread->isPaused() ? "Paused" : "Running"),
         "Steps per frame: " + std::to_string(_controlThread->getStepsPerFrame()),
-        "Zoom level: " + std::to_string(_rdr.getZoom()),
-        "Move speed multiplier: " + std::to_string(_moveSpeedMultiplier),
-        "Offset: (" + std::to_string(_rdr.getOffset().first) + ", " + std::to_string(_rdr.getOffset().second) + ")",
+        "Additional steps per frame: " + std::to_string(_controlThread->getStepsPerFrameAdditional()),
+        "Total steps per second: " + std::to_string(_controlThread->getTotalStepsPerFrame() * _fpsCounter->getFPS()),
         "Patch size: " + std::to_string(_patchSize),
         "Random placement mode: " + std::string(_randomPlacement ? "ON" : "OFF"),
         "FPS uncap: " + std::string(_uncapFPS ? "ON" : "OFF"),
@@ -121,11 +117,6 @@ void Game::showCurrentSettings()
 
 void Game::setupKeyListeners()
 {
-    auto move = [this](int dx, int dy) -> void {
-        int moveAmount = std::max(1, static_cast<int>(10 / _rdr.getZoom())) * _moveSpeedMultiplier;
-        _rdr.moveBy(dx * moveAmount, dy * moveAmount);
-    };
-
     auto toggleUncapFPS = [this]() -> void {
         if (_controlThread->isSpeedrunMode())
         {
@@ -149,25 +140,18 @@ void Game::setupKeyListeners()
         }},
         {GLFW_KEY_SPACE,     [this]() -> void { _controlThread->togglePause(); }},
         {GLFW_KEY_ENTER,     [this]() -> void { _controlThread->executeStep(); }},
-        {GLFW_KEY_UP,        [move]() -> void { move( 0,-1); }},
-        {GLFW_KEY_DOWN,      [move]() -> void { move( 0, 1); }},
-        {GLFW_KEY_LEFT,      [move]() -> void { move(-1, 0); }},
-        {GLFW_KEY_RIGHT,     [move]() -> void { move( 1, 0); }},
-        {GLFW_KEY_Q,         [this]() -> void { _rdr.zoomBy(1.0f + _zoomStep); }},
-        {GLFW_KEY_W,         [this]() -> void { _rdr.zoomBy(1.0f / (1.0f + _zoomStep)); }},
-        {GLFW_KEY_E,         [this]() -> void { _rdr.setZoom(1.0f); _rdr.setOffset(0, 0); }},
-        {GLFW_KEY_R,         [this]() -> void { _moveSpeedMultiplier += 1; }},
-        {GLFW_KEY_T,         [this]() -> void { _moveSpeedMultiplier = std::max(1, _moveSpeedMultiplier - 1); }},
-        {GLFW_KEY_Y,         [this]() -> void { _moveSpeedMultiplier = 1; }},
         {GLFW_KEY_U,         [this]() -> void { _controlThread->randomizeSimulation(); }},
         {GLFW_KEY_I,         [this]() -> void { _noGraphics.toggle(); }},
         {GLFW_KEY_A,         [this]() -> void { _controlThread->setStepsPerFrame(_controlThread->getStepsPerFrame() * 2); }},
         {GLFW_KEY_S,         [this]() -> void { _controlThread->setStepsPerFrame(std::max(1, _controlThread->getStepsPerFrame() / 2)); }},
         {GLFW_KEY_D,         [this]() -> void { _controlThread->setStepsPerFrame(1); }},
-        {GLFW_KEY_G,         [toggleUncapFPS]() -> void { toggleUncapFPS(); }},
-        {GLFW_KEY_H,         []() -> void { showHelp(); }},
-        {GLFW_KEY_L,         [this]() -> void { showCurrentSettings(); }},
-        {GLFW_KEY_N,         [this, toggleUncapFPS]() -> void {
+        {GLFW_KEY_R,         [this]() -> void { _controlThread->setStepsPerFrameAdditional(_controlThread->getStepsPerFrameAdditional() + 33); }},
+        {GLFW_KEY_T,         [this]() -> void { _controlThread->setStepsPerFrameAdditional(std::max(1, _controlThread->getStepsPerFrameAdditional() - 33)); }},
+        {GLFW_KEY_Y,        [this]() -> void { _controlThread->setStepsPerFrameAdditional(0); }},
+        {GLFW_KEY_G,        [toggleUncapFPS]() -> void { toggleUncapFPS(); }},
+        {GLFW_KEY_H,        []() -> void { showHelp(); }},
+        {GLFW_KEY_L,        [this]() -> void { showCurrentSettings(); }},
+        {GLFW_KEY_N,        [this, toggleUncapFPS]() -> void {
             if (_uncapFPS)
             {
                 toggleUncapFPS();
@@ -175,10 +159,10 @@ void Game::setupKeyListeners()
 
             _controlThread->toggleSpeedrunMode();
         }},
-        {GLFW_KEY_Z,         [this]() -> void { _patchSize = std::min(512, _patchSize * 2); }},
-        {GLFW_KEY_X,         [this]() -> void { _patchSize = std::max(1, _patchSize / 2); }},
-        {GLFW_KEY_C,         [this]() -> void { _patchSize = 1; }},
-        {GLFW_KEY_V,         [this]() -> void { _randomPlacement.toggle(); }},
+        {GLFW_KEY_Z,        [this]() -> void { _patchSize = std::min(512, _patchSize * 2); }},
+        {GLFW_KEY_X,        [this]() -> void { _patchSize = std::max(1, _patchSize / 2); }},
+        {GLFW_KEY_C,        [this]() -> void { _patchSize = 1; }},
+        {GLFW_KEY_V,        [this]() -> void { _randomPlacement.toggle(); }},
     };
 
     _app.addKeyListener([this](int key, int action) -> void {
@@ -187,50 +171,6 @@ void Game::setupKeyListeners()
             _keyActions[key]();
         }
     });
-}
-
-void Game::setupMouseListeners()
-{
-    _app.addMouseListener([this](int button, int action, [[maybe_unused]] double mx, [[maybe_unused]] double my) -> void {
-        if (action == GLFW_PRESS) {
-            _mouseButtonsPressed[button] = true;
-            if (_mouseActions.contains(button)) {
-                auto [gridX, gridY] = screenToGrid(mx, my);
-                _mouseActions[button](gridX, gridY);
-            }
-        } else if (action == GLFW_RELEASE) {
-            _mouseButtonsPressed[button] = false;
-        }
-    });
-}
-
-void Game::setupCursorPosListener()
-{
-    _app.addCursorPosListener([this](double mx, double my) -> void {
-        for (const auto& [button, action] : _mouseActions) {
-            if (_mouseButtonsPressed[button]) {
-                auto [gridX, gridY] = screenToGrid(mx, my);
-                action(gridX, gridY);
-            }
-        }
-    });
-}
-
-auto Game::screenToGrid(const double screenX, const double screenY) const -> std::pair<int, int>
-{
-    double normX = screenX / _app.width();
-    double normY = screenY / _app.height();
-
-    auto [offsetX, offsetY] = _rdr.getOffset();
-    float zoom = _rdr.getZoom();
-
-    int gridX = static_cast<int>(offsetX + (normX * WIDTH / zoom));
-    int gridY = static_cast<int>(offsetY + (normY * HEIGHT / zoom));
-
-    gridX = std::clamp(gridX, 0, WIDTH - 1);
-    gridY = std::clamp(gridY, 0, HEIGHT - 1);
-
-    return {gridX, gridY};
 }
 
 void Game::run()
