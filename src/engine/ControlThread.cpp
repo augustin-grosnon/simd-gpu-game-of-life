@@ -19,7 +19,7 @@ using gol::graphics::SPSCounter;
 using gol::core::Logger;
 
 ControlThread::ControlThread()
-    : _spsCounter(std::make_unique<SPSCounter>(3.0))
+    : _spsCounter(std::make_unique<SPSCounter>(1.0))
 {
     _taskGroup = std::make_unique<tbb::task_group>();
 }
@@ -42,6 +42,11 @@ void ControlThread::start(Simulation *simulation)
     _shouldStop.store(false, std::memory_order_relaxed);
 
     _taskGroup->run([this]() -> void { controlLoop(); });
+
+    // static tbb::global_control control(
+    //     tbb::global_control::max_allowed_parallelism,
+    //     5
+    // );
 
     Logger::info() << "ControlThread started\n";
 }

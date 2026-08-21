@@ -73,7 +73,7 @@ namespace gol::engine
             std::atomic<bool> _executeStep{false};
             std::atomic<bool> _stepBackward{false};
             std::atomic<bool> _randomize{false};
-            std::atomic<int>  _stepsPerFrame{1};
+            std::atomic<int>  _stepsPerFrame{4096}; // TODO: set back to 1, currently at 4096 for debug
             std::atomic<int>  _stepsPerFrameAdditional{0};
             std::atomic<bool> _speedrunMode{false};
 

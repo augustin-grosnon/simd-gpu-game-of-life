@@ -363,7 +363,7 @@ inline auto Simulation::getBlock(const AlignedRow *const grid, const int y, cons
 void Simulation::step()
 {
     _cellUpdateArena->execute([this] -> void
-        {
+    {
         tbb::parallel_for(
             tbb::blocked_range<int>(0, HEIGHT, 32),
             [this](const tbb::blocked_range<int> &range) -> void {

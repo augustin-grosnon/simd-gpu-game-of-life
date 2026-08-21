@@ -4,7 +4,6 @@
 #include "Renderer.hpp"
 #include "SIMD.hpp"
 
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
