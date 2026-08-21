@@ -24,7 +24,7 @@ static auto parseArguments(int argc, char *argv[]) -> std::optional<std::string>
     {
         filename = argv[1];;
     }
-    else
+    else if (argc > 2)
     {
         throw Error(Error::Code::InvalidParameter);
     }

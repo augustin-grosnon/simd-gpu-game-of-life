@@ -3,14 +3,10 @@
 #include "Parameters.hpp"
 #include "Renderer.hpp"
 #include "SIMD.hpp"
-#include "Xorshift.hpp"
 
-#include <array>
-#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <memory>
 #include <optional>
 #include <string>
@@ -53,15 +49,6 @@ namespace gol::engine
         Block data[GRID_BLOCKS_PER_ROW];
     };
 
-    struct CellPlacementRequest
-    {
-        int centerX;
-        int centerY;
-        int patchSize;
-        bool dense;
-        bool dead;
-    };
-
     class Simulation
     {
         public:
@@ -71,22 +58,14 @@ namespace gol::engine
             void stepBy(size_t steps);
             void updateTexture();
             void randomizeGrid();
+            [[nodiscard]]
             auto texture() const -> GLuint;
             void destroy();
-            auto getAliveCellCount() const -> size_t;
+            [[nodiscard]]
             auto getCurrentStep() const -> size_t;
+            [[nodiscard]]
             auto getLastStepTime() const -> double;
-            void placeCells(int centerX, int centerY, int patchSize, bool dense, bool dead);
-            void processPendingCellPlacements();
 
-            auto tryEnqueueCellPlacement(const CellPlacementRequest &request) -> bool;
-            auto dequeueCellPlacements(CellPlacementRequest *buffer, size_t maxCount) -> size_t;
-
-#ifdef ENABLE_HISTORY
-            void goToStep(const size_t targetStep);
-            void stepBack();
-            void stepBackBy(const size_t steps);
-#endif
 
         private:
             void initializeRandomGrids();
@@ -101,20 +80,6 @@ namespace gol::engine
             static inline auto getBlock(const AlignedRow *grid, int y, int bx) -> Block;
             static inline auto getGridRowPtr(AlignedRow *grid, int y, int bx) -> Block *;
             void forceUpdateTexture();
-            void executeCellPlacement(const CellPlacementRequest &request);
-#ifdef ENABLE_DIRTY_TRACKING
-            inline void markBlockDirty(int y, int bx);
-            inline auto isBlockDirty(int y, int bx) const -> bool;
-            inline void markTextureDirty(int y, int bx);
-            inline auto isTextureDirty(int y, int bx) const -> bool;
-            void resetDirtyFlags();
-            void resetTextureDirtyFlags();
-#endif
-#ifdef ENABLE_HISTORY
-            void saveCheckpoint();
-            void removeOldestCheckpoint();
-            void removeNewestCheckpoint();
-#endif
 
             Renderer *_rdr = nullptr;
             GLuint _tex = 0;
@@ -122,37 +87,13 @@ namespace gol::engine
             unsigned char *_texData = nullptr;
 
             std::unique_ptr<tbb::task_arena> _cellUpdateArena = nullptr;
-            tbb::enumerable_thread_specific<Xorshift64> _threadLocalRNG;
-
-            static constexpr size_t CELL_PLACEMENT_QUEUE_SIZE = 1024;
-            std::array<CellPlacementRequest, CELL_PLACEMENT_QUEUE_SIZE> _cellPlacementQueue;
-            std::atomic<size_t> _cellPlacementHead{0};
-            std::atomic<size_t> _cellPlacementTail{0};
-
-            mutable tbb::spin_mutex _cellPlacementMutex;
-            std::deque<CellPlacementRequest> _pendingCellPlacements;
 
             AlignedRow *_grids = nullptr;
             AlignedRow *_nextGrids = nullptr;
-
-#ifdef ENABLE_DIRTY_TRACKING
-            bool *_dirtyFlags = nullptr;
-            std::atomic<bool> *_textureDirtyFlags = nullptr;
-#endif
 
             double _lastStepTime = 0.0;
             std::chrono::steady_clock::time_point _lastStepStartTime;
 
             size_t _currentStep = 0;
-
-#ifdef ENABLE_HISTORY
-            struct Checkpoint
-            {
-                size_t step;
-                AlignedRow *grids;
-            };
-
-            std::deque<Checkpoint> _checkpoints;
-#endif
     };
 }

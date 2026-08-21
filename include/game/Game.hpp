@@ -59,7 +59,6 @@ namespace gol::game
             Flag _running{};
             const float _zoomStep = 0.2f;
             int _moveSpeedMultiplier = 1;
-            Flag _showAliveCellsCount{};
             Flag _uncapFPS{};
             Flag _noGraphics{};
 

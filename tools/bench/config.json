@@ -1,8 +1,6 @@
 {
     "tests": [
         { "name": "Base",                    "defines": [] },
-        { "name": "Dirty tracking",          "defines": ["ENABLE_DIRTY_TRACKING"] },
-        { "name": "AVX512",                  "defines": ["USE_AVX512"] },
-        { "name": "Dirty tracking + AVX512", "defines": ["ENABLE_DIRTY_TRACKING", "USE_AVX512"] }
+        { "name": "AVX512",                  "defines": ["USE_AVX512"] }
     ]
 }

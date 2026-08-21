@@ -70,9 +70,6 @@ void Game::showHelp()
         "ESC: Exit the game",
         "SPACE: Pause/Resume simulation",
         "ENTER: Step simulation",
-#ifdef ENABLE_HISTORY
-        "BACKSPACE: Backward step (up to 1000)",
-#endif
         "Arrow Keys: Move the view",
         "Q: Zoom in",
         "W: Zoom out",
@@ -85,7 +82,6 @@ void Game::showHelp()
         "A: Increase steps per frame",
         "S: Decrease steps per frame",
         "D: Reset steps per frame to 1",
-        "F: Toggle alive cells count display in title",
         "G: Toggle FPS uncap",
         "H: Display this help menu",
         "L: Show current settings",
@@ -94,8 +90,6 @@ void Game::showHelp()
         "X: Decrease patch size",
         "C: Reset patch size",
         "V: Toggle random placement mode",
-        "Mouse Left Click: Place cells (hold to drag)",
-        "Mouse Right Click: Erase cells (hold to drag)"
     };
     for (const auto& line : helpText)
     {
@@ -114,12 +108,10 @@ void Game::showCurrentSettings()
         "Offset: (" + std::to_string(_rdr.getOffset().first) + ", " + std::to_string(_rdr.getOffset().second) + ")",
         "Patch size: " + std::to_string(_patchSize),
         "Random placement mode: " + std::string(_randomPlacement ? "ON" : "OFF"),
-        "Alive cells count display: " + std::string(_showAliveCellsCount ? "ON" : "OFF"),
         "FPS uncap: " + std::string(_uncapFPS ? "ON" : "OFF"),
         "Speedrun mode: " + std::string(_controlThread->isSpeedrunMode() ? "ON" : "OFF"),
         "Graphics rendering: " + std::string(_noGraphics ? "OFF" : "ON"),
         "Last simulation step time: " + std::to_string(_sim.getLastStepTime()) + " ms",
-        "Alive cells count: " + std::to_string(_sim.getAliveCellCount()),
         "Current simulation step: " + std::to_string(_sim.getCurrentStep())
     };
     for (const auto& line : settings)
@@ -158,9 +150,6 @@ void Game::setupKeyListeners()
         }},
         {GLFW_KEY_SPACE,     [this]() -> void { _controlThread->togglePause(); }},
         {GLFW_KEY_ENTER,     [this]() -> void { _controlThread->executeStep(); }},
-#ifdef ENABLE_HISTORY
-        {GLFW_KEY_BACKSPACE, [this]() -> void { _controlThread->stepBackward(); }},
-#endif
         {GLFW_KEY_UP,        [move]() -> void { move( 0,-1); }},
         {GLFW_KEY_DOWN,      [move]() -> void { move( 0, 1); }},
         {GLFW_KEY_LEFT,      [move]() -> void { move(-1, 0); }},
@@ -176,7 +165,6 @@ void Game::setupKeyListeners()
         {GLFW_KEY_A,         [this]() -> void { _controlThread->setStepsPerFrame(_controlThread->getStepsPerFrame() * 2); }},
         {GLFW_KEY_S,         [this]() -> void { _controlThread->setStepsPerFrame(std::max(1, _controlThread->getStepsPerFrame() / 2)); }},
         {GLFW_KEY_D,         [this]() -> void { _controlThread->setStepsPerFrame(1); }},
-        {GLFW_KEY_F,         [this]() -> void { _showAliveCellsCount.toggle(); }},
         {GLFW_KEY_G,         [toggleUncapFPS]() -> void { toggleUncapFPS(); }},
         {GLFW_KEY_H,         []() -> void { showHelp(); }},
         {GLFW_KEY_L,         [this]() -> void { showCurrentSettings(); }},
@@ -204,43 +192,6 @@ void Game::setupKeyListeners()
 
 void Game::setupMouseListeners()
 {
-    auto performPlacement = [this](int button, const std::function<void()> &action) -> void {
-        const int LARGE_PATCH_THRESHOLD = 512;
-        auto now = std::chrono::steady_clock::now();
-        if (_patchSize >= LARGE_PATCH_THRESHOLD) {
-            auto it = _lastPlacementTimes.find(button);
-            if (it != _lastPlacementTimes.end())
-            {
-                if (now - it->second < _placementCooldown)
-                {
-                    return;
-                }
-            }
-        }
-        action();
-        _lastPlacementTimes[button] = now;
-    };
-
-/*
-    auto performPlacement = [this](int button, const std::function<void()> &action) {
-        const int MAX_PATCH = 512;
-
-        double scale = std::sqrt(static_cast<double>(_patchSize) / MAX_PATCH);
-        auto cooldown = _placementCooldown * scale;
-
-        auto now = std::chrono::steady_clock::now();
-        auto it = _lastPlacementTimes.find(button);
-        if (it != _lastPlacementTimes.end() && now - it->second < cooldown) return;
-        action();
-        _lastPlacementTimes[button] = now;
-    };
-*/
-
-    _mouseActions = {
-        {GLFW_MOUSE_BUTTON_LEFT,  [this, performPlacement](int gridX, int gridY) -> void { performPlacement(GLFW_MOUSE_BUTTON_LEFT, [this, gridX, gridY]() -> void { _controlThread->requestCellPlacement(gridX, gridY, _patchSize, !_randomPlacement); }); }},
-        {GLFW_MOUSE_BUTTON_RIGHT, [this, performPlacement](int gridX, int gridY) -> void { performPlacement(GLFW_MOUSE_BUTTON_RIGHT, [this, gridX, gridY]() -> void { _controlThread->requestCellPlacement(gridX, gridY, _patchSize, !_randomPlacement, true); }); }}
-    };
-
     _app.addMouseListener([this](int button, int action, [[maybe_unused]] double mx, [[maybe_unused]] double my) -> void {
         if (action == GLFW_PRESS) {
             _mouseButtonsPressed[button] = true;
@@ -308,7 +259,7 @@ void Game::mainLoop()
                 renderFrame();
             }
 
-            _app.poll();
+            GLApp::poll();
         } else {
             _controlThread->waitForRenderReady();
 
@@ -322,7 +273,7 @@ void Game::mainLoop()
                 renderFrame();
             }
 
-            _app.poll();
+            GLApp::poll();
 
             _controlThread->notifyRenderComplete();
         }
@@ -391,11 +342,6 @@ void Game::updateWindowTitle(double fps, double sps, const std::chrono::high_res
         + " - SPS: " + spsString
         + " - Time: " + timeString
         + " - Last Step Time: " + lastStepTimeString + " ms";
-
-    if (_showAliveCellsCount) {
-        int aliveCells = _sim.getAliveCellCount();
-        newTitle += " - Alive Cells: " + std::to_string(aliveCells);
-    }
 
     _app.setWindowTitle(newTitle);
 }

@@ -105,16 +105,6 @@ void ControlThread::randomizeSimulation()
     _randomize.store(true, std::memory_order_relaxed);
 }
 
-void ControlThread::requestCellPlacement(int centerX, int centerY, int patchSize, bool dense, bool dead)
-{
-    if (_simulation == nullptr)
-    {
-        return;
-    }
-
-    _simulation->placeCells(centerX, centerY, patchSize, dense, dead);
-}
-
 void ControlThread::setStepsPerFrame(const int steps)
 {
     _stepsPerFrame.store(std::max(1, steps), std::memory_order_relaxed);
@@ -208,20 +198,11 @@ void ControlThread::processCommands()
         return;
     }
 
-    _simulation->processPendingCellPlacements();
-
     if (_randomize.exchange(false, std::memory_order_acq_rel)) {
         _simulation->randomizeGrid();
         _spsCounter->reset();
         Logger::info() << "Simulation randomized by control thread\n";
     }
-
-#ifdef ENABLE_HISTORY
-    if (_stepBackward.exchange(false, std::memory_order_acq_rel)) {
-        _simulation->stepBackBy(_stepsPerFrame.load(std::memory_order_relaxed));
-        Logger::info() << "Stepped backward by " << _stepsPerFrame.load(std::memory_order_relaxed) << " steps\n";
-    }
-#endif
 }
 
 void ControlThread::executeSimulationStep()

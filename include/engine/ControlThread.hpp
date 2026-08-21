@@ -39,7 +39,6 @@ namespace gol::engine
             void executeStep();
             void stepBackward();
             void randomizeSimulation();
-            void requestCellPlacement(int centerX, int centerY, int patchSize, bool dense, bool dead = false);
 
             void setStepsPerFrame(int steps);
             auto getStepsPerFrame() const -> int;
