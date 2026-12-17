@@ -1,0 +1,11 @@
+#ifndef GRIDSHADER_HPP
+#define GRIDSHADER_HPP
+
+namespace Life
+{
+
+inline constexpr auto gridShader = R"(@GRID_SHADER@)";
+
+} // namespace Life
+
+#endif // GRIDSHADER_HPP

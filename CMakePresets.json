@@ -1,0 +1,59 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "release",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "testing",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/testing",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined",
+                "GOSPERF_BUILD_VIEWER": "OFF",
+                "GOSPERF_BUILD_TESTS": "ON"
+            }
+        },
+        {
+            "name": "lint",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/lint",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "GOSPERF_BUILD_TESTS": "ON"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "release",
+            "configurePreset": "release"
+        },
+        {
+            "name": "testing",
+            "configurePreset": "testing"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "testing",
+            "configurePreset": "testing",
+            "output": {
+                "outputOnFailure": true
+            }
+        }
+    ]
+}

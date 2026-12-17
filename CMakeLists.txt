@@ -1,0 +1,134 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(
+    gosperf
+    VERSION 1.0.0
+    LANGUAGES CXX
+)
+
+option(
+    GOSPERF_BUILD_VIEWER
+    "Build the viewer"
+    ON
+)
+
+option(
+    GOSPERF_BUILD_TESTS
+    "Build tests"
+    OFF
+)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_compile_options(
+    -Wall
+    -Wextra
+    -Wpedantic
+)
+
+find_package(OpenCL REQUIRED)
+find_package(Threads REQUIRED)
+
+set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY CMAKE_CONFIGURE_DEPENDS
+        src/Gpu/Step.cl
+        viewer/Grid.frag
+)
+
+file(READ src/Gpu/Step.cl STEP_SOURCE)
+
+configure_file(
+    src/Gpu/StepSource.hpp.in
+    generated/Gpu/StepSource.hpp
+    @ONLY
+)
+
+add_library(
+    Life
+    STATIC
+    src/Engine.cpp
+    src/Grid.cpp
+    src/Pattern.cpp
+
+    src/Cpu/CpuEngine.cpp
+    src/Cpu/StepRows64.cpp
+
+    src/Gpu/GpuEngine.cpp
+)
+
+target_include_directories(
+    Life
+    PUBLIC
+        include
+    PRIVATE
+        src
+        ${CMAKE_CURRENT_BINARY_DIR}/generated
+)
+
+target_compile_definitions(
+    Life
+    PRIVATE
+        CL_HPP_ENABLE_EXCEPTIONS
+        CL_TARGET_OPENCL_VERSION=120
+        CL_HPP_TARGET_OPENCL_VERSION=120
+        CL_HPP_MINIMUM_OPENCL_VERSION=120
+)
+
+target_link_libraries(
+    Life
+    PRIVATE
+        OpenCL::OpenCL
+    PUBLIC
+        Threads::Threads
+)
+
+set_source_files_properties(
+    src/Cpu/StepRows64.cpp
+    PROPERTIES
+        COMPILE_OPTIONS "-fno-tree-vectorize"
+)
+
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    target_sources(
+        Life
+        PRIVATE
+            src/Cpu/StepRowsAvx2.cpp
+            src/Cpu/StepRowsAvx512.cpp
+    )
+
+    set_source_files_properties(
+        src/Cpu/StepRowsAvx2.cpp
+        PROPERTIES
+            COMPILE_OPTIONS "-mavx2"
+    )
+
+    set_source_files_properties(
+        src/Cpu/StepRowsAvx512.cpp
+        PROPERTIES
+            COMPILE_OPTIONS "-mavx512f"
+    )
+endif()
+
+add_executable(
+    benchmark
+    benchmarks/main.cpp
+)
+
+target_link_libraries(
+    benchmark
+    PRIVATE
+        Life
+)
+
+if (GOSPERF_BUILD_VIEWER)
+    add_subdirectory(viewer)
+endif()
+
+if (GOSPERF_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

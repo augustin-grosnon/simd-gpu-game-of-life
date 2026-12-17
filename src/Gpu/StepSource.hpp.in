@@ -1,0 +1,11 @@
+#ifndef GPU_STEPSOURCE_HPP
+#define GPU_STEPSOURCE_HPP
+
+namespace Life
+{
+
+inline constexpr auto stepSource = R"(@STEP_SOURCE@)";
+
+} // namespace Life
+
+#endif // GPU_STEPSOURCE_HPP

@@ -1,6 +1,0 @@
-{
-    "tests": [
-        { "name": "Base",                    "defines": [] },
-        { "name": "AVX512",                  "defines": ["USE_AVX512"] }
-    ]
-}
