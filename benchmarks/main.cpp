@@ -23,9 +23,15 @@ constexpr auto secondsPerRun = 2.0;
 
 constexpr auto warmUpSeconds = 0.5;
 
-constexpr auto gridSizes = std::to_array<std::pair<int, int>>(
-    {{1024, 768}, {2048, 1536}, {4096, 3072}, {8192, 6144}, {16384, 12288}}
-);
+constexpr auto gridSizes = std::to_array<std::pair<int, int>>({
+    {512, 512},
+    {1024, 1024},
+    {2048, 2048},
+    {4096, 4096},
+    {8192, 8192},
+    {16384, 16384},
+    {32768, 32768},
+});
 
 struct Entry
 {
@@ -72,12 +78,12 @@ auto createEntries() -> std::vector<Entry>
 {
     auto options = Life::availableEngines();
 
-    options.push_back(
-        {.name = "CPU 64-bit, 1 thread",
-         .create = [](const Life::Grid& grid) -> std::unique_ptr<Life::Engine> {
-             return std::make_unique<Life::CpuEngine>(grid, Life::Simd::None, 1);
-         }}
-    );
+    options.push_back({
+        .name = "CPU 64-bit, 1 thread",
+        .create = [](const Life::Grid& grid) -> std::unique_ptr<Life::Engine> {
+            return std::make_unique<Life::CpuEngine>(grid, Life::Simd::None, 1);
+        },
+    });
 
     std::vector<Entry> entries;
 
@@ -87,13 +93,13 @@ auto createEntries() -> std::vector<Entry>
 
         for (const auto& [name, create] : options)
         {
-            entries.push_back(
-                {.name = name,
-                 .width = width,
-                 .height = height,
-                 .engine = create(start),
-                 .speeds = {}}
-            );
+            entries.push_back({
+                .name = name,
+                .width = width,
+                .height = height,
+                .engine = create(start),
+                .speeds = {},
+            });
         }
     }
 
@@ -123,7 +129,6 @@ auto measure(
 
         for (auto* entry : order)
         {
-            // Lets caches and clock speeds settle after the previous engine.
             entry->engine->advance(std::max(1, entry->generations / 8));
 
             entry->speeds.push_back(
