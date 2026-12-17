@@ -9,6 +9,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -19,7 +20,7 @@ class Viewer
 {
 public:
 
-    explicit Viewer(const Grid& grid);
+    Viewer(const Grid& grid, std::vector<EngineOption> engines, std::size_t selected);
 
     auto run() -> void;
 
@@ -27,13 +28,16 @@ private:
 
     using Clock = std::chrono::steady_clock;
 
-    auto handleKey(int key) -> void;
+    auto handleKey(int key, bool isShifted) -> void;
 
     auto zoom(float amount) -> void;
 
     auto drag() -> void;
 
     auto advance() -> void;
+
+    [[nodiscard]]
+    auto dueGenerations() -> int;
 
     auto measureSpeed() -> void;
 
@@ -47,7 +51,7 @@ private:
 
     std::vector<EngineOption> options_;
 
-    std::size_t selected_ = 0;
+    std::size_t selected_;
 
     std::unique_ptr<Engine> engine_;
 
@@ -59,9 +63,17 @@ private:
 
     bool isPaused_ = false;
 
-    int generationsPerFrame_ = 1;
+    bool isUnlimited_ = false;
 
-    int measuredGenerations_ = 0;
+    double targetSpeed_ = 60.0;
+
+    double dueGenerations_ = 0.0;
+
+    double generationsPerBudget_ = 1.0;
+
+    Clock::time_point lastFrame_ = Clock::now();
+
+    std::int64_t measuredGenerations_ = 0;
 
     Clock::time_point measureStart_ = Clock::now();
 

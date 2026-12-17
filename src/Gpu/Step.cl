@@ -104,7 +104,6 @@ step(const __global uint* restrict current, __global uint* restrict next, int ge
 
             const Row result = next_row(above, middle, sides, add_middle(sides_below, below));
 
-            // A mask is 11% faster than a condition here.
             rows[i] = result & inside & (Row)((uint)y < (uint)HEIGHT ? ~0u : 0);
 
             above = add_middle(sides, middle);

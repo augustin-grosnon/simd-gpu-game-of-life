@@ -27,13 +27,15 @@ public:
 
     ~Window();
 
-    auto onKey(std::function<void(int key)> listener) -> void;
+    auto onKey(std::function<void(int key, bool isShifted)> listener) -> void;
 
     auto onScroll(std::function<void(float amount)> listener) -> void;
 
     auto showFrame() -> void;
 
     auto setTitle(const std::string& title) -> void;
+
+    auto close() -> void;
 
     [[nodiscard]]
     auto isOpen() const -> bool;
@@ -51,7 +53,7 @@ private:
 
     GLFWwindow* handle_ = nullptr;
 
-    std::function<void(int key)> keyListener_;
+    std::function<void(int key, bool isShifted)> keyListener_;
 
     std::function<void(float amount)> scrollListener_;
 };

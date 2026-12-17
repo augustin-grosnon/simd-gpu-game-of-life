@@ -56,7 +56,6 @@ Window::Window(
 
     glfwSetWindowUserPointer(handle_, this);
 
-    // GLEW reports a missing GLX display on Wayland even though the functions are loaded.
     if (const auto result = glewInit(); result != GLEW_OK && result != GLEW_ERROR_NO_GLX_DISPLAY)
     {
         glfwTerminate();
@@ -71,17 +70,19 @@ Window::~Window()
 }
 
 auto Window::onKey(
-    std::function<void(int key)> listener
+    std::function<void(int key, bool isShifted)> listener
 ) -> void
 {
     keyListener_ = std::move(listener);
 
-    glfwSetKeyCallback(handle_, [](GLFWwindow* handle, int key, int, int action, int) -> void {
-        if (action != GLFW_RELEASE)
-        {
-            windowOf(handle).keyListener_(key);
+    glfwSetKeyCallback(
+        handle_, [](GLFWwindow* handle, int key, int, int action, int modifiers) -> void {
+            if (action != GLFW_RELEASE)
+            {
+                windowOf(handle).keyListener_(key, (modifiers & GLFW_MOD_SHIFT) != 0);
+            }
         }
-    });
+    );
 }
 
 auto Window::onScroll(
@@ -115,6 +116,11 @@ auto Window::setTitle(
 ) -> void
 {
     glfwSetWindowTitle(handle_, title.c_str());
+}
+
+auto Window::close() -> void
+{
+    glfwSetWindowShouldClose(handle_, GLFW_TRUE);
 }
 
 auto Window::isOpen() const -> bool

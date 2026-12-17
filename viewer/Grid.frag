@@ -1,6 +1,5 @@
 #version 410 core
 
-// Each texel holds 32 cells, the lowest bit is the leftmost cell.
 uniform usampler2D cells;
 uniform vec2 origin;
 uniform vec2 visibleCells;

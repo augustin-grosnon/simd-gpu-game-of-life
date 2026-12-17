@@ -8,9 +8,12 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
 #include <format>
 #include <random>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace Life
 {
@@ -18,27 +21,30 @@ namespace Life
 namespace
 {
 
-constexpr Vector initialSize{.x = 1024.0F, .y = 768.0F};
+constexpr Vector initialSize{.x = 1024.0F, .y = 1024.0F};
 
-constexpr auto highestSpeed = 1 << 20;
+constexpr auto highestSpeed = 1e6;
+
+constexpr auto fineSpeedFactor = 1.1;
 
 } // namespace
 
 Viewer::Viewer(
-    const Grid& grid
+    const Grid& grid, std::vector<EngineOption> engines, std::size_t selected
 )
     : window_(initialSize, "Game of Life")
     , renderer_(grid)
-    , options_(availableEngines())
-    , engine_(options_.front().create(grid))
+    , options_(std::move(engines))
+    , selected_(selected)
+    , engine_(options_.at(selected).create(grid))
     , zoom_(
           std::min(
-              initialSize.x / static_cast<float>(grid.width()),
-              initialSize.y / static_cast<float>(grid.height())
+              window_.size().x / static_cast<float>(grid.width()),
+              window_.size().y / static_cast<float>(grid.height())
           )
       )
 {
-    window_.onKey([this](int key) -> void { handleKey(key); });
+    window_.onKey([this](int key, bool isShifted) -> void { handleKey(key, isShifted); });
 
     window_.onScroll([this](float amount) -> void { zoom(amount); });
 
@@ -62,9 +68,11 @@ auto Viewer::run() -> void
 }
 
 auto Viewer::handleKey(
-    int key
+    int key, bool isShifted
 ) -> void
 {
+    const auto speedFactor = isShifted ? fineSpeedFactor : 2.0;
+
     switch (key)
     {
     case GLFW_KEY_SPACE:
@@ -78,11 +86,23 @@ auto Viewer::handleKey(
         break;
 
     case GLFW_KEY_UP:
-        generationsPerFrame_ = std::min(generationsPerFrame_ * 2, highestSpeed);
+        isUnlimited_ = false;
+
+        targetSpeed_ = std::min(targetSpeed_ * speedFactor, highestSpeed);
         break;
 
     case GLFW_KEY_DOWN:
-        generationsPerFrame_ = std::max(generationsPerFrame_ / 2, 1);
+        isUnlimited_ = false;
+
+        targetSpeed_ = std::max(targetSpeed_ / speedFactor, 1.0);
+        break;
+
+    case GLFW_KEY_F:
+        isUnlimited_ = !isUnlimited_;
+        break;
+
+    case GLFW_KEY_ESCAPE:
+        window_.close();
         break;
 
     case GLFW_KEY_R:
@@ -127,27 +147,53 @@ auto Viewer::drag() -> void
 
 auto Viewer::advance() -> void
 {
-    constexpr std::chrono::milliseconds timeBudget{8};
+    const auto budget = isUnlimited_ ? 0.040 : 0.012;
 
-    if (isPaused_)
+    const auto generations = dueGenerations();
+
+    if (generations == 0)
     {
         return;
     }
 
     const auto start = Clock::now();
 
-    auto remaining = generationsPerFrame_;
+    engine_->advance(generations);
 
-    for (auto batch = 1; remaining > 0 && Clock::now() - start < timeBudget; batch *= 2)
+    const std::chrono::duration<double> elapsed = Clock::now() - start;
+
+    const auto fitting = generations * budget / elapsed.count();
+
+    generationsPerBudget_ = std::clamp(fitting, 1.0, generationsPerBudget_ * 2.0);
+
+    measuredGenerations_ += generations;
+}
+
+auto Viewer::dueGenerations() -> int
+{
+    const auto now = Clock::now();
+
+    const std::chrono::duration<double> elapsed = now - std::exchange(lastFrame_, now);
+
+    if (isPaused_)
     {
-        const auto generations = std::min(batch, remaining);
-
-        engine_->advance(generations);
-
-        remaining -= generations;
-
-        measuredGenerations_ += generations;
+        return 0;
     }
+
+    if (isUnlimited_)
+    {
+        return static_cast<int>(generationsPerBudget_);
+    }
+
+    dueGenerations_ = std::min(
+        dueGenerations_ + (targetSpeed_ * elapsed.count()), std::floor(generationsPerBudget_)
+    );
+
+    const auto whole = std::floor(dueGenerations_);
+
+    dueGenerations_ -= whole;
+
+    return static_cast<int>(whole);
 }
 
 auto Viewer::measureSpeed() -> void
@@ -161,7 +207,7 @@ auto Viewer::measureSpeed() -> void
         return;
     }
 
-    generationsPerSecond_ = measuredGenerations_ / elapsed.count();
+    generationsPerSecond_ = static_cast<double>(measuredGenerations_) / elapsed.count();
 
     measuredGenerations_ = 0;
 
@@ -172,10 +218,16 @@ auto Viewer::measureSpeed() -> void
 
 auto Viewer::updateTitle() -> void
 {
-    const auto speed = isPaused_ ? std::string("Paused")
-                                 : std::format("{:.0f} generations/s", generationsPerSecond_);
+    const auto measured = std::format("{:.0f} generations/s", generationsPerSecond_);
 
-    window_.setTitle(std::format("Game of Life - {} - {}", speed, options_.at(selected_).name));
+    const auto target =
+        isUnlimited_ ? std::string("fastest") : std::format("target {:.0f}", targetSpeed_);
+
+    window_.setTitle(
+        std::format(
+            "{} | {} | {}", isPaused_ ? "Paused" : measured, target, options_.at(selected_).name
+        )
+    );
 }
 
 auto Viewer::selectNextEngine() -> void
@@ -183,6 +235,8 @@ auto Viewer::selectNextEngine() -> void
     selected_ = (selected_ + 1) % options_.size();
 
     engine_ = options_.at(selected_).create(engine_->grid());
+
+    generationsPerBudget_ = 1.0;
 }
 
 } // namespace Life

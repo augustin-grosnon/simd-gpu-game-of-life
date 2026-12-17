@@ -66,6 +66,15 @@ Renderer::Renderer(
     , originLocation_(glGetUniformLocation(program_, "origin"))
     , visibleCellsLocation_(glGetUniformLocation(program_, "visibleCells"))
 {
+    auto largestSide = 0;
+
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largestSide);
+
+    if (grid.height() > largestSide)
+    {
+        throw std::runtime_error("The grid is too large for an OpenGL texture");
+    }
+
     glUseProgram(program_);
 
     glGenVertexArrays(1, &vertexArray_);
