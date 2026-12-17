@@ -68,7 +68,7 @@ def draw_chart(results, path):
 
     for engine, speeds in results.items():
         axes.plot(
-            [size_name(size) for size in speeds],
+            [size_name(size).replace("x", "\nx") for size in speeds],
             [speed * width * height / 1e9 for (width, height), speed in speeds.items()],
             color=COLORS[engine],
             label=engine,
