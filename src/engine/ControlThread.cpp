@@ -8,6 +8,7 @@
 #include <memory>
 #include <mutex>
 
+#include <oneapi/tbb/global_control.h>
 #include <oneapi/tbb/spin_mutex.h>
 #include <oneapi/tbb/task_group.h>
 #include <tbb/global_control.h>
@@ -43,10 +44,10 @@ void ControlThread::start(Simulation *simulation)
 
     _taskGroup->run([this]() -> void { controlLoop(); });
 
-    // static tbb::global_control control(
-    //     tbb::global_control::max_allowed_parallelism,
-    //     5
-    // );
+    static tbb::global_control control(
+        tbb::global_control::max_allowed_parallelism,
+        5
+    );
 
     Logger::info() << "ControlThread started\n";
 }

@@ -14,6 +14,7 @@
 #include <fstream>
 #include <memory>
 #include <oneapi/tbb/parallel_for.h>
+#include <oneapi/tbb/partitioner.h>
 #include <optional>
 #include <random>
 #include <string>
@@ -365,8 +366,9 @@ void Simulation::step()
     _cellUpdateArena->execute([this] -> void
     {
         tbb::parallel_for(
-            tbb::blocked_range<int>(0, HEIGHT, 32),
-            [this](const tbb::blocked_range<int> &range) -> void {
+            tbb::blocked_range<int>(0, HEIGHT, 96),
+            [this](const tbb::blocked_range<int> &range) -> void
+            {
                 for (int y = range.begin(); y < range.end(); ++y)
                 // for (int y = 0; y < HEIGHT; ++y)
                 {
@@ -384,7 +386,8 @@ void Simulation::step()
                     applyRules(y, 12);
 #endif
                 }
-            }
+            },
+            tbb::static_partitioner{}
         );
     });
 
@@ -425,7 +428,7 @@ void Simulation::updateTexture()
     _cellUpdateArena->execute([this] -> void
     {
         tbb::parallel_for(
-            tbb::blocked_range<int>(0, HEIGHT, 32),
+            tbb::blocked_range<int>(0, HEIGHT, 96),
             [this](const tbb::blocked_range<int>& range) -> void
             {
                 for (int y = range.begin(); y < range.end(); ++y)
@@ -447,7 +450,8 @@ void Simulation::updateTexture()
                         }
                     }
                 }
-            }
+            },
+            tbb::static_partitioner{}
         );
     });
 
