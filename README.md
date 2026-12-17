@@ -9,7 +9,19 @@ Conway's Game of Life in C++23, written to compare the same algorithm on a CPU a
 ### Laptop
 
 <!-- laptop -->
-Not measured yet. Run `./scripts/benchmark.sh laptop`.
+11th Gen Intel Core i5-1135G7 @ 2.40GHz and Intel Iris Xe Graphics, median generations per second. Every run was within 61% of its median.
+
+| Grid | CPU AVX-512 | GPU | CPU AVX2 | CPU 64-bit | CPU 64-bit, 1 thread |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 512x512 | 926,569 | 68,864 | 455,906 | 125,744 | 48,396 |
+| 1024x1024 | 190,406 | 59,521 | 137,556 | 39,540 | 11,982 |
+| 2048x2048 | 71,628 | 29,430 | 39,451 | 9,566 | 3,077 |
+| 4096x4096 | 15,831 | 10,264 | 7,929 | 2,328 | 743 |
+| 8192x8192 | 2,717 | 2,620 | 2,057 | 629 | 189 |
+| 16384x16384 | 573 | 663 | 414 | 142 | 47 |
+| 32768x32768 | 125 | 174 | 130 | 38 | 11 |
+
+![Cells per second by grid size](benchmarks/results/laptop.svg)
 <!-- end laptop -->
 
 ### Desktop
@@ -28,9 +40,11 @@ CPU engines use one thread per physical core, except the single-threaded one. Wi
 
 **Counting.** Neighbors are never counted one cell at a time. Bitwise full adders sum the three rows around a block, which gives the next state of all its cells with about 45 bitwise operations and no branch.
 
-**CPU.** The same [kernel](src/Cpu/StepRowsKernel.hpp) is compiled for 1, 4 or 8 blocks at a time (64-bit, AVX2, AVX-512), and the best version is chosen at run time. Each thread is pinned to its own physical core, owns a band of rows, and waits for the others on a barrier after each generation.
+**Several generations per pass.** Reading a large grid from memory takes longer than computing it, so both engines compute up to 32 generations each time they read a cell.
 
-**GPU.** The [OpenCL kernel](src/Gpu/Step.cl) applies the same adders to one block per work-item. Both grids stay in GPU memory, and only the buffers are swapped between generations.
+**CPU.** The same [kernel](src/Cpu/StepRowsKernel.hpp) is compiled for 1, 4 or 8 blocks at a time (64-bit, AVX2, AVX-512), and the best version is chosen at run time. AVX-512 also needs VBMI2, whose instructions shift across two blocks at once. Each thread is pinned to its own physical core and [owns a band of rows](src/Cpu/CpuEngine.cpp). It advances a few rows by 32 generations while they are still in its cache, then moves on. The rows along the edge of two bands are completed in a second phase, so threads only wait for each other twice per pass.
+
+**GPU.** Each work-group of the [OpenCL kernel](src/Gpu/Step.cl) loads a column of 512 rows, with half a block of extra cells on each side. Its work-items keep 8 rows each in private memory, and only share their edges through local memory. The wrong results spread inward from the edges by one cell per generation, so the middle of the column is still right after 32 generations, and only that part is written.
 
 **Viewer.** The packed grid is uploaded as an OpenGL texture, and a [shader](viewer/Grid.frag) unpacks the bits. The window title shows the speed and the engine.
 
@@ -66,6 +80,8 @@ Every engine is compared with a simple cell-by-cell version on random grids of s
 ## Credits
 
 This project started as coursework for COMP 426 at Concordia University.
+
+It is inspired by [Game of Life: How a nerdsnipe led to a fast implementation of game of life](https://binary-banter.github.io/game-of-life/) by Julia Dijkstra and Jonathan Brouwer, in particular the GPU kernel that computes several generations in local memory.
 
 ## License
 

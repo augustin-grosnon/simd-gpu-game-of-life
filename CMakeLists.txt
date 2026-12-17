@@ -108,7 +108,7 @@ if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
     set_source_files_properties(
         src/Cpu/StepRowsAvx512.cpp
         PROPERTIES
-            COMPILE_OPTIONS "-mavx512f"
+            COMPILE_OPTIONS "-mavx512f;-mavx512vbmi2"
     )
 endif()
 

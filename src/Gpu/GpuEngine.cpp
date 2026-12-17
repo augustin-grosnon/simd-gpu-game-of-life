@@ -5,6 +5,7 @@
 
 #include <CL/cl.h>
 #include <CL/opencl.hpp>
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <format>
@@ -18,6 +19,14 @@ namespace Life
 
 namespace
 {
+
+constexpr auto itemsPerGroup = 64;
+
+constexpr auto rowsPerItem = 8;
+
+constexpr auto generationsPerPass = 32;
+
+constexpr auto rowsPerGroup = (itemsPerGroup * rowsPerItem) - (2 * generationsPerPass);
 
 auto gpuDevices() -> std::vector<cl::Device>
 {
@@ -115,7 +124,18 @@ auto GpuEngine::load(
 
     const cl::Program program(context, stepSource);
 
-    program.build(std::format("-DSTRIDE={}", grid.stride()).c_str());
+    const auto options = std::format(
+        "-DSTRIDE={} -DPADDING={} -DCOLUMNS={} -DHEIGHT={} -DITEMS={} -DROWS={} -DGENERATIONS={}",
+        grid.stride(),
+        Grid::padding,
+        grid.blocksPerRow(),
+        grid.height(),
+        itemsPerGroup,
+        rowsPerItem,
+        generationsPerPass
+    );
+
+    program.build(options.c_str());
 
     const auto storage = grid.storage();
 
@@ -141,23 +161,32 @@ auto GpuEngine::advance(
 ) -> void
 {
     // Some drivers freeze the machine when the queue grows without limit.
-    constexpr auto longestQueue = 1024;
+    constexpr auto longestQueue = 32;
 
     auto& [context, queue, buffers, kernels, current, isGridStale] = *state_;
 
-    const cl::NDRange firstCell(Grid::padding, 1);
+    const auto groups = (grid_.height() + rowsPerGroup - 1) / rowsPerGroup;
 
     const cl::NDRange size(
-        static_cast<std::size_t>(grid_.blocksPerRow()), static_cast<std::size_t>(grid_.height())
+        static_cast<std::size_t>(groups * itemsPerGroup),
+        static_cast<std::size_t>(grid_.blocksPerRow())
     );
 
-    for (auto generation = 1; generation <= generations; ++generation)
+    const cl::NDRange groupSize(itemsPerGroup, 1);
+
+    for (auto pass = 1; generations > 0; ++pass)
     {
-        queue.enqueueNDRangeKernel(kernels.at(current), firstCell, size);
+        auto& kernel = kernels.at(current);
+
+        kernel.setArg(2, std::min(generations, generationsPerPass));
+
+        queue.enqueueNDRangeKernel(kernel, cl::NullRange, size, groupSize);
+
+        generations -= generationsPerPass;
 
         current = 1 - current;
 
-        if (generation % longestQueue == 0)
+        if (pass % longestQueue == 0)
         {
             queue.finish();
         }

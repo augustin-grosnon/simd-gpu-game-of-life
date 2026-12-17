@@ -104,6 +104,21 @@ TEST_P(
 }
 
 TEST_P(
+    EngineTest, MatchesReferenceOverSeveralPasses
+)
+{
+    static const auto start = Life::Grid::random(512, 500, 42);
+
+    static const auto expected = referenceAdvance(start, 40);
+
+    const auto engine = GetParam().create(start);
+
+    engine->advance(40);
+
+    EXPECT_EQ(engine->grid(), expected);
+}
+
+TEST_P(
     EngineTest, GliderCrossesBlocksAndLanes
 )
 {

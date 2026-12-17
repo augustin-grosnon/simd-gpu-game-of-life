@@ -6,6 +6,10 @@
 
 #include <cstddef>
 
+#ifdef __AVX512VBMI2__
+#include <immintrin.h>
+#endif
+
 namespace Life
 {
 
@@ -85,6 +89,15 @@ private:
         const Block* position
     ) -> Lane
     {
+#ifdef __AVX512VBMI2__
+        if constexpr (Blocks == 8)
+        {
+            return reinterpret_cast<Lane>(_mm512_shldi_epi64(
+                _mm512_loadu_si512(position), _mm512_loadu_si512(position - 1), 1
+            ));
+        }
+#endif
+
         return (load(position) << 1) | (load(position - 1) >> (Grid::blockWidth - 1));
     }
 
@@ -92,6 +105,15 @@ private:
         const Block* position
     ) -> Lane
     {
+#ifdef __AVX512VBMI2__
+        if constexpr (Blocks == 8)
+        {
+            return reinterpret_cast<Lane>(_mm512_shrdi_epi64(
+                _mm512_loadu_si512(position), _mm512_loadu_si512(position + 1), 1
+            ));
+        }
+#endif
+
         return (load(position) >> 1) | (load(position + 1) << (Grid::blockWidth - 1));
     }
 

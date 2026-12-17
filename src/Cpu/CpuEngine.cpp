@@ -23,6 +23,10 @@ namespace
 
 using StepRows = auto (*)(const Rows&) -> void;
 
+constexpr auto mostGenerationsPerPass = 32;
+
+constexpr auto rowsPerTile = 16;
+
 auto stepRowsFor(
     Simd simd
 ) -> StepRows
@@ -46,7 +50,6 @@ auto stepRowsFor(
     return stepRows64;
 }
 
-// Without pinning, two threads often share a physical core, which halves their speed.
 auto pinToCore(
     int core
 ) -> void
@@ -70,7 +73,7 @@ auto isSupported(
     switch (simd)
     {
     case Simd::Avx512:
-        return __builtin_cpu_supports("avx512f");
+        return __builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512vbmi2");
 
     case Simd::Avx2:
         return __builtin_cpu_supports("avx2");
@@ -150,34 +153,72 @@ auto CpuEngine::advance(
 {
     const auto stepRows = stepRowsFor(simd_);
 
-    std::barrier generationDone(threadCount_);
+    const auto height = grids_.front().height();
+
+    const auto generationsPerPass =
+        std::clamp(height / threadCount_ / 2, 1, mostGenerationsPerPass);
+
+    std::barrier phaseDone(threadCount_);
+
+    const auto step = [&](int generation, int first, int last) -> void {
+        if (first >= last)
+        {
+            return;
+        }
+
+        const auto source = (current_ + static_cast<std::size_t>(generation)) % 2;
+
+        const auto& current = grids_.at(source);
+
+        stepRows({
+            .current = current.row(first),
+            .next = grids_.at(1 - source).row(first),
+            .stride = current.stride(),
+            .blocksPerRow = current.blocksPerRow(),
+            .count = last - first,
+        });
+    };
 
     const auto run = [&](int thread) -> void {
         pinToCore(cores_.at(static_cast<std::size_t>(thread) % cores_.size()));
-
-        const auto height = grids_.front().height();
 
         const auto first = height * thread / threadCount_;
 
         const auto last = height * (thread + 1) / threadCount_;
 
-        for (auto generation = 0; generation < generations; ++generation)
+        const auto hasBandAbove = thread > 0;
+
+        const auto hasBandBelow = thread < threadCount_ - 1;
+
+        for (auto start = 0; start < generations; start += generationsPerPass)
         {
-            const auto source = (current_ + static_cast<std::size_t>(generation)) % 2;
+            const auto count = std::min(generationsPerPass, generations - start);
 
-            const auto& current = grids_.at(source);
+            for (auto y = first; y < last + count - 1; y += rowsPerTile)
+            {
+                for (auto offset = 0; offset < count; ++offset)
+                {
+                    step(
+                        start + offset,
+                        std::max(y - offset, hasBandAbove ? first + offset : first),
+                        std::min(y + rowsPerTile - offset, hasBandBelow ? last - offset : last)
+                    );
+                }
+            }
 
-            auto& next = grids_.at(1 - source);
+            phaseDone.arrive_and_wait();
 
-            stepRows(
-                {.current = current.row(first),
-                 .next = next.row(first),
-                 .stride = current.stride(),
-                 .blocksPerRow = current.blocksPerRow(),
-                 .count = last - first}
-            );
+            if (count == 1)
+            {
+                continue;
+            }
 
-            generationDone.arrive_and_wait();
+            for (auto offset = 1; hasBandAbove && offset < count; ++offset)
+            {
+                step(start + offset, first - offset, first + offset);
+            }
+
+            phaseDone.arrive_and_wait();
         }
     };
 
