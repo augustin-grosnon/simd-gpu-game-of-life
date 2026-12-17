@@ -12,10 +12,6 @@ namespace Life
 
 using Block = std::uint64_t;
 
-/*
-    One bit per cell, 64 cells per block. The lowest bit is the leftmost cell.
-    Empty padding surrounds the cells, so engines read neighbors without bounds checks.
-*/
 class Grid
 {
 public:
