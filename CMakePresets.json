@@ -11,7 +11,8 @@
             "generator": "Unix Makefiles",
             "binaryDir": "${sourceDir}/build/release",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
+                "CMAKE_BUILD_TYPE": "Release",
+                "GAME_OF_LIFE_BUILD_VIEWER": "ON"
             }
         },
         {

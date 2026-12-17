@@ -62,7 +62,7 @@ def size_name(size):
 
 
 def draw_chart(results, path):
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 11, "svg.hashsalt": "game-of-life"})
+    plt.rcParams.update({"font.size": 11, "svg.hashsalt": "game-of-life"})
 
     figure, axes = plt.subplots(figsize=(9, 4.8))
 
@@ -84,8 +84,15 @@ def draw_chart(results, path):
     axes.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda value, _: f"{value:g}"))
     axes.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     axes.set_title("Billion cells per second", loc="left", color="#191919", pad=34)
-    axes.legend(loc="lower left", bbox_to_anchor=(-0.01, 1.0), ncols=len(results), frameon=False,
-                fontsize=10, columnspacing=1.2, handlelength=2.2)
+    axes.legend(
+        loc="lower left",
+        bbox_to_anchor=(-0.01, 1.0),
+        ncols=len(results),
+        frameon=False,
+        fontsize=10,
+        columnspacing=1.2,
+        handlelength=2.2,
+    )
     axes.grid(axis="y", color="#e7e7e7", linewidth=1)
     axes.set_axisbelow(True)
     axes.tick_params(which="both", length=0, colors="#666666")
@@ -131,7 +138,10 @@ def main():
     results, gpu, spread = read_results(folder / f"{machine}.csv")
 
     if spread > 0.1:
-        print(f"Unstable results: a run was {spread:.0%} away from its median, run it again", file=sys.stderr)
+        print(
+            f"Unstable results: a run was {spread:.0%} away from its median, run it again",
+            file=sys.stderr,
+        )
 
     draw_chart(results, folder / f"{machine}.svg")
 
@@ -142,7 +152,9 @@ def main():
 
     update_readme(
         machine,
-        f"{hardware}, median generations per second. Every run was within {spread:.0%} of its median.\n\n{format_table(results)}\n\n"
+        f"{hardware}, median generations per second. "
+        f"Every run was within {spread:.0%} of its median.\n\n"
+        f"{format_table(results)}\n\n"
         f"![Cells per second by grid size](benchmarks/results/{machine}.svg)",
     )
 
