@@ -65,7 +65,7 @@ Every engine is compared with a simple cell-by-cell version on random grids of s
 
 ## Credits
 
-This project started as coursework for COMP 426 at Concordia University, taught by R. Jayakumar.
+This project started as coursework for COMP 426 at Concordia University.
 
 ## License
 
