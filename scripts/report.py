@@ -24,11 +24,15 @@ COLORS = {
 
 def read_results(path):
     results = {}
+    spreads = []
 
     with path.open() as file:
         for row in csv.DictReader(file):
             size = (int(row["width"]), int(row["height"]))
             results.setdefault(row["engine"], {})[size] = float(row["median"])
+
+            for limit in ("minimum", "maximum"):
+                spreads.append(abs(float(row[limit]) / float(row["median"]) - 1))
 
     gpus = [engine for engine in results if engine.startswith("GPU ")]
     fastest = max(gpus, key=lambda engine: list(results[engine].values())[-1], default=None)
@@ -38,7 +42,7 @@ def read_results(path):
 
     ordered = {engine: results[engine] for engine in COLORS if engine in results}
 
-    return ordered, fastest
+    return ordered, fastest, max(spreads)
 
 
 def clean_name(name):
@@ -58,7 +62,7 @@ def size_name(size):
 
 
 def draw_chart(results, path):
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 11, "svg.hashsalt": "gosperf"})
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 11, "svg.hashsalt": "game-of-life"})
 
     figure, axes = plt.subplots(figsize=(9, 4.8))
 
@@ -124,7 +128,10 @@ def main():
 
     machine = sys.argv[1]
     folder = ROOT / "benchmarks" / "results"
-    results, gpu = read_results(folder / f"{machine}.csv")
+    results, gpu, spread = read_results(folder / f"{machine}.csv")
+
+    if spread > 0.1:
+        print(f"Unstable results: a run was {spread:.0%} away from its median, run it again", file=sys.stderr)
 
     draw_chart(results, folder / f"{machine}.svg")
 
@@ -135,7 +142,7 @@ def main():
 
     update_readme(
         machine,
-        f"{hardware}, median generations per second:\n\n{format_table(results)}\n\n"
+        f"{hardware}, median generations per second. Every run was within {spread:.0%} of its median.\n\n{format_table(results)}\n\n"
         f"![Cells per second by grid size](benchmarks/results/{machine}.svg)",
     )
 

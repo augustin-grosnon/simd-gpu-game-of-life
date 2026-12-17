@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <format>
 #include <fstream>
+#include <sched.h>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -45,6 +46,20 @@ auto stepRowsFor(
     return stepRows64;
 }
 
+// Without pinning, two threads often share a physical core, which halves their speed.
+auto pinToCore(
+    int core
+) -> void
+{
+    cpu_set_t cores;
+
+    CPU_ZERO(&cores);
+
+    CPU_SET(core, &cores);
+
+    sched_setaffinity(0, sizeof(cores), &cores);
+}
+
 } // namespace
 
 auto isSupported(
@@ -68,29 +83,40 @@ auto isSupported(
     return simd == Simd::None;
 }
 
-auto physicalCoreCount() -> int
+auto physicalCores() -> std::vector<int>
 {
-    std::set<std::string> cores;
+    cpu_set_t allowed;
 
-    const auto logicalCount = std::max(1U, std::thread::hardware_concurrency());
+    CPU_ZERO(&allowed);
 
-    for (auto cpu = 0U; cpu < logicalCount; ++cpu)
+    sched_getaffinity(0, sizeof(allowed), &allowed);
+
+    std::set<std::string> seen;
+
+    std::vector<int> cores;
+
+    for (auto cpu = 0; cpu < CPU_SETSIZE; ++cpu)
     {
+        if (!CPU_ISSET(cpu, &allowed))
+        {
+            continue;
+        }
+
         std::ifstream file(
             std::format("/sys/devices/system/cpu/cpu{}/topology/thread_siblings_list", cpu)
         );
 
-        std::string siblings;
+        auto siblings = std::to_string(cpu);
 
-        if (!std::getline(file, siblings))
+        std::getline(file, siblings);
+
+        if (seen.insert(siblings).second)
         {
-            return static_cast<int>(logicalCount);
+            cores.push_back(cpu);
         }
-
-        cores.insert(siblings);
     }
 
-    return static_cast<int>(cores.size());
+    return cores;
 }
 
 CpuEngine::CpuEngine(
@@ -99,6 +125,7 @@ CpuEngine::CpuEngine(
     : grids_{grid, grid}
     , simd_(simd)
     , threadCount_(std::clamp(threadCount, 1, grid.height()))
+    , cores_(physicalCores())
 {
     if (!isSupported(simd))
     {
@@ -126,6 +153,8 @@ auto CpuEngine::advance(
     std::barrier generationDone(threadCount_);
 
     const auto run = [&](int thread) -> void {
+        pinToCore(cores_.at(static_cast<std::size_t>(thread) % cores_.size()));
+
         const auto height = grids_.front().height();
 
         const auto first = height * thread / threadCount_;
@@ -155,12 +184,12 @@ auto CpuEngine::advance(
     {
         std::vector<std::jthread> threads;
 
-        for (auto thread = 1; thread < threadCount_; ++thread)
+        threads.reserve(static_cast<std::size_t>(threadCount_));
+
+        for (auto thread = 0; thread < threadCount_; ++thread)
         {
             threads.emplace_back(run, thread);
         }
-
-        run(0);
     }
 
     current_ = (current_ + static_cast<std::size_t>(generations)) % 2;

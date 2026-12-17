@@ -1,19 +1,19 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(
-    gosperf
+    simd-gpu-game-of-life
     VERSION 1.0.0
     LANGUAGES CXX
 )
 
 option(
-    GOSPERF_BUILD_VIEWER
+    GAME_OF_LIFE_BUILD_VIEWER
     "Build the viewer"
     ON
 )
 
 option(
-    GOSPERF_BUILD_TESTS
+    GAME_OF_LIFE_BUILD_TESTS
     "Build tests"
     OFF
 )
@@ -36,7 +36,6 @@ set_property(
     APPEND
     PROPERTY CMAKE_CONFIGURE_DEPENDS
         src/Gpu/Step.cl
-        viewer/Grid.frag
 )
 
 file(READ src/Gpu/Step.cl STEP_SOURCE)
@@ -124,11 +123,11 @@ target_link_libraries(
         Life
 )
 
-if (GOSPERF_BUILD_VIEWER)
+if (GAME_OF_LIFE_BUILD_VIEWER)
     add_subdirectory(viewer)
 endif()
 
-if (GOSPERF_BUILD_TESTS)
+if (GAME_OF_LIFE_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()

@@ -3,10 +3,13 @@
 
 #include "Life/Engine.hpp"
 #include "Life/Grid.hpp"
+#include "Renderer.hpp"
+#include "Vector.hpp"
+#include "Window.hpp"
 
+#include <chrono>
 #include <cstddef>
 #include <memory>
-#include <raylib.h>
 #include <vector>
 
 namespace Life
@@ -18,36 +21,29 @@ public:
 
     explicit Viewer(const Grid& grid);
 
-    Viewer(const Viewer&) = delete;
-
-    Viewer(Viewer&&) = delete;
-
-    auto operator=(const Viewer&) -> Viewer& = delete;
-
-    auto operator=(Viewer&&) -> Viewer& = delete;
-
-    ~Viewer();
-
     auto run() -> void;
 
 private:
 
-    auto handleKeys() -> void;
+    using Clock = std::chrono::steady_clock;
 
-    auto moveView() -> void;
+    auto handleKey(int key) -> void;
+
+    auto zoom(float amount) -> void;
+
+    auto drag() -> void;
 
     auto advance() -> void;
 
     auto measureSpeed() -> void;
 
-    auto drawGrid() -> void;
-
-    auto drawStatus() const -> void;
+    auto updateTitle() -> void;
 
     auto selectNextEngine() -> void;
 
-    [[nodiscard]]
-    auto visibleCells() const -> Vector2;
+    Window window_;
+
+    Renderer renderer_;
 
     std::vector<EngineOption> options_;
 
@@ -55,13 +51,11 @@ private:
 
     std::unique_ptr<Engine> engine_;
 
-    Texture2D cells_{};
+    Vector origin_;
 
-    Shader shader_{};
+    Vector lastCursor_;
 
-    Vector2 origin_{};
-
-    float zoom_ = 1.0F;
+    float zoom_;
 
     bool isPaused_ = false;
 
@@ -69,7 +63,7 @@ private:
 
     int measuredGenerations_ = 0;
 
-    double measureStart_ = 0.0;
+    Clock::time_point measureStart_ = Clock::now();
 
     double generationsPerSecond_ = 0.0;
 };

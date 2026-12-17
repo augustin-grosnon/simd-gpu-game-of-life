@@ -21,8 +21,8 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined",
-                "GOSPERF_BUILD_VIEWER": "OFF",
-                "GOSPERF_BUILD_TESTS": "ON"
+                "GAME_OF_LIFE_BUILD_VIEWER": "OFF",
+                "GAME_OF_LIFE_BUILD_TESTS": "ON"
             }
         },
         {
@@ -33,7 +33,7 @@
                 "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_CXX_COMPILER": "clang++",
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-                "GOSPERF_BUILD_TESTS": "ON"
+                "GAME_OF_LIFE_BUILD_TESTS": "ON"
             }
         }
     ],

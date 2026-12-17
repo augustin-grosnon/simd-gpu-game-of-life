@@ -15,6 +15,8 @@ auto availableEngines() -> std::vector<EngineOption>
 {
     std::vector<EngineOption> options;
 
+    const auto threadCount = static_cast<int>(physicalCores().size());
+
     for (const auto& [name, simd] :
          {std::pair{"CPU AVX-512", Simd::Avx512},
           std::pair{"CPU AVX2", Simd::Avx2},
@@ -23,8 +25,9 @@ auto availableEngines() -> std::vector<EngineOption>
         if (isSupported(simd))
         {
             options.push_back(
-                {.name = name, .create = [simd](const Grid& grid) -> std::unique_ptr<Engine> {
-                     return std::make_unique<CpuEngine>(grid, simd, physicalCoreCount());
+                {.name = name,
+                 .create = [simd, threadCount](const Grid& grid) -> std::unique_ptr<Engine> {
+                     return std::make_unique<CpuEngine>(grid, simd, threadCount);
                  }}
             );
         }

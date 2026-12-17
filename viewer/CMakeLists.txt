@@ -1,53 +1,44 @@
-include(FetchContent)
+find_package(GLEW REQUIRED)
+find_package(glfw3 REQUIRED)
+find_package(OpenGL REQUIRED)
 
-set(
-    RAYLIB_VERSION
-    5.5
+set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY CMAKE_CONFIGURE_DEPENDS
+        Grid.frag
+        Grid.vert
 )
 
-find_package(
-    raylib
-    ${RAYLIB_VERSION}
-    QUIET
-)
-
-if (NOT raylib_FOUND)
-    FetchContent_Declare(
-        raylib
-        DOWNLOAD_EXTRACT_TIMESTAMP OFF
-        URL https://github.com/raysan5/raylib/archive/refs/tags/${RAYLIB_VERSION}.tar.gz
-        SYSTEM
-    )
-
-    FetchContent_MakeAvailable(
-        raylib
-    )
-endif()
-
-file(READ Grid.frag GRID_SHADER)
+file(READ Grid.frag FRAGMENT_SHADER)
+file(READ Grid.vert VERTEX_SHADER)
 
 configure_file(
-    GridShader.hpp.in
-    generated/GridShader.hpp
+    Shaders.hpp.in
+    generated/Shaders.hpp
     @ONLY
 )
 
 add_executable(
-    gosperf
+    game-of-life
+    Renderer.cpp
     Viewer.cpp
+    Window.cpp
     main.cpp
 )
 
 target_include_directories(
-    gosperf
+    game-of-life
     PRIVATE
         .
         ${CMAKE_CURRENT_BINARY_DIR}/generated
 )
 
 target_link_libraries(
-    gosperf
+    game-of-life
     PRIVATE
+        GLEW::GLEW
         Life
-        raylib
+        OpenGL::GL
+        glfw
 )

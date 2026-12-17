@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace Life
 {
@@ -22,7 +23,7 @@ enum class Simd : std::uint8_t
 auto isSupported(Simd simd) -> bool;
 
 [[nodiscard]]
-auto physicalCoreCount() -> int;
+auto physicalCores() -> std::vector<int>;
 
 class CpuEngine final : public Engine
 {
@@ -46,6 +47,8 @@ private:
     Simd simd_;
 
     int threadCount_;
+
+    std::vector<int> cores_;
 };
 
 } // namespace Life

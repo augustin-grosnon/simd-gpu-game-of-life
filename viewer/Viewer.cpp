@@ -1,16 +1,15 @@
 #include "Viewer.hpp"
 
-#include "GridShader.hpp"
 #include "Life/Engine.hpp"
 #include "Life/Grid.hpp"
+#include "Vector.hpp"
 
+#include <GLFW/glfw3.h>
 #include <algorithm>
-#include <array>
+#include <chrono>
 #include <cmath>
 #include <format>
 #include <random>
-#include <raylib.h>
-#include <raymath.h>
 #include <string>
 
 namespace Life
@@ -19,162 +18,127 @@ namespace Life
 namespace
 {
 
-constexpr auto texelsPerBlock = 2;
+constexpr Vector initialSize{.x = 1024.0F, .y = 768.0F};
 
 constexpr auto highestSpeed = 1 << 20;
-
-auto formatSpeed(
-    double generationsPerSecond
-) -> std::string
-{
-    return generationsPerSecond < 10'000.0 ? std::format("{:.0f}", generationsPerSecond)
-                                           : std::format("{:.0f}k", generationsPerSecond / 1000.0);
-}
 
 } // namespace
 
 Viewer::Viewer(
     const Grid& grid
 )
-    : options_(availableEngines())
+    : window_(initialSize, "Game of Life")
+    , renderer_(grid)
+    , options_(availableEngines())
     , engine_(options_.front().create(grid))
+    , zoom_(
+          std::min(
+              initialSize.x / static_cast<float>(grid.width()),
+              initialSize.y / static_cast<float>(grid.height())
+          )
+      )
 {
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
+    window_.onKey([this](int key) -> void { handleKey(key); });
 
-    InitWindow(1024, 768, "gosperf");
+    window_.onScroll([this](float amount) -> void { zoom(amount); });
 
-    const Image image{
-        .data = nullptr,
-        .width = grid.stride() * texelsPerBlock,
-        .height = grid.height(),
-        .mipmaps = 1,
-        .format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
-
-    cells_ = LoadTextureFromImage(image);
-
-    shader_ = LoadShaderFromMemory(nullptr, gridShader);
-
-    const std::array gridSize{grid.width(), grid.height()};
-
-    SetShaderValue(
-        shader_, GetShaderLocation(shader_, "gridSize"), gridSize.data(), SHADER_UNIFORM_IVEC2
-    );
-
-    constexpr auto paddingTexels = Grid::padding * texelsPerBlock;
-
-    SetShaderValue(
-        shader_, GetShaderLocation(shader_, "paddingTexels"), &paddingTexels, SHADER_UNIFORM_INT
-    );
-
-    zoom_ = std::min(
-        static_cast<float>(GetScreenWidth()) / static_cast<float>(grid.width()),
-        static_cast<float>(GetScreenHeight()) / static_cast<float>(grid.height())
-    );
-}
-
-Viewer::~Viewer()
-{
-    UnloadShader(shader_);
-
-    UnloadTexture(cells_);
-
-    CloseWindow();
+    updateTitle();
 }
 
 auto Viewer::run() -> void
 {
-    while (!WindowShouldClose())
+    while (window_.isOpen())
     {
-        handleKeys();
-
-        moveView();
+        drag();
 
         advance();
 
         measureSpeed();
 
-        BeginDrawing();
+        renderer_.draw(engine_->grid(), origin_, window_.size() / zoom_);
 
-        drawGrid();
-
-        drawStatus();
-
-        EndDrawing();
+        window_.showFrame();
     }
 }
 
-auto Viewer::handleKeys() -> void
+auto Viewer::handleKey(
+    int key
+) -> void
 {
-    if (IsKeyPressed(KEY_SPACE))
+    switch (key)
     {
+    case GLFW_KEY_SPACE:
         isPaused_ = !isPaused_;
-    }
+        break;
 
-    if (IsKeyPressed(KEY_RIGHT))
-    {
+    case GLFW_KEY_RIGHT:
         isPaused_ = true;
 
         engine_->advance(1);
-    }
+        break;
 
-    if (IsKeyPressed(KEY_UP))
-    {
+    case GLFW_KEY_UP:
         generationsPerFrame_ = std::min(generationsPerFrame_ * 2, highestSpeed);
-    }
+        break;
 
-    if (IsKeyPressed(KEY_DOWN))
-    {
+    case GLFW_KEY_DOWN:
         generationsPerFrame_ = std::max(generationsPerFrame_ / 2, 1);
-    }
+        break;
 
-    if (IsKeyPressed(KEY_R))
-    {
-        const auto& grid = engine_->grid();
+    case GLFW_KEY_R:
+        engine_->load(
+            Grid::random(engine_->grid().width(), engine_->grid().height(), std::random_device{}())
+        );
+        break;
 
-        engine_->load(Grid::random(grid.width(), grid.height(), std::random_device{}()));
-    }
-
-    if (IsKeyPressed(KEY_TAB))
-    {
+    case GLFW_KEY_TAB:
         selectNextEngine();
-    }
-}
+        break;
 
-auto Viewer::moveView() -> void
-{
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
-    {
-        origin_ -= GetMouseDelta() / zoom_;
-    }
-
-    const auto wheel = GetMouseWheelMove();
-
-    if (wheel == 0.0F)
-    {
+    default:
         return;
     }
 
-    const auto target = origin_ + (GetMousePosition() / zoom_);
+    updateTitle();
+}
 
-    zoom_ = std::clamp(zoom_ * std::exp2(wheel / 2.0F), 1.0F / 64.0F, 64.0F);
+auto Viewer::zoom(
+    float amount
+) -> void
+{
+    const auto target = origin_ + (window_.cursor() / zoom_);
 
-    origin_ = target - (GetMousePosition() / zoom_);
+    zoom_ = std::clamp(zoom_ * std::exp2(amount / 2.0F), 1.0F / 64.0F, 64.0F);
+
+    origin_ = target - (window_.cursor() / zoom_);
+}
+
+auto Viewer::drag() -> void
+{
+    const auto cursor = window_.cursor();
+
+    if (window_.isDragging())
+    {
+        origin_ = origin_ - ((cursor - lastCursor_) / zoom_);
+    }
+
+    lastCursor_ = cursor;
 }
 
 auto Viewer::advance() -> void
 {
-    constexpr auto timeBudget = 1.0 / 120.0;
+    constexpr std::chrono::milliseconds timeBudget{8};
 
     if (isPaused_)
     {
         return;
     }
 
-    const auto start = GetTime();
+    const auto start = Clock::now();
 
     auto remaining = generationsPerFrame_;
 
-    for (auto batch = 1; remaining > 0 && GetTime() - start < timeBudget; batch *= 2)
+    for (auto batch = 1; remaining > 0 && Clock::now() - start < timeBudget; batch *= 2)
     {
         const auto generations = std::min(batch, remaining);
 
@@ -188,74 +152,30 @@ auto Viewer::advance() -> void
 
 auto Viewer::measureSpeed() -> void
 {
-    constexpr auto period = 0.5;
+    constexpr std::chrono::duration<double> period{0.5};
 
-    const auto elapsed = GetTime() - measureStart_;
+    const std::chrono::duration<double> elapsed = Clock::now() - measureStart_;
 
     if (elapsed < period)
     {
         return;
     }
 
-    generationsPerSecond_ = measuredGenerations_ / elapsed;
+    generationsPerSecond_ = measuredGenerations_ / elapsed.count();
 
     measuredGenerations_ = 0;
 
-    measureStart_ = GetTime();
+    measureStart_ = Clock::now();
+
+    updateTitle();
 }
 
-auto Viewer::drawGrid() -> void
+auto Viewer::updateTitle() -> void
 {
-    UpdateTexture(cells_, engine_->grid().row(0) - Grid::padding);
+    const auto speed = isPaused_ ? std::string("Paused")
+                                 : std::format("{:.0f} generations/s", generationsPerSecond_);
 
-    const auto visible = visibleCells();
-
-    SetShaderValue(shader_, GetShaderLocation(shader_, "origin"), &origin_, SHADER_UNIFORM_VEC2);
-
-    SetShaderValue(
-        shader_, GetShaderLocation(shader_, "visibleCells"), &visible, SHADER_UNIFORM_VEC2
-    );
-
-    BeginShaderMode(shader_);
-
-    DrawTexturePro(
-        cells_,
-        {.x = 0.0F,
-         .y = 0.0F,
-         .width = static_cast<float>(cells_.width),
-         .height = static_cast<float>(cells_.height)},
-        {.x = 0.0F,
-         .y = 0.0F,
-         .width = static_cast<float>(GetScreenWidth()),
-         .height = static_cast<float>(GetScreenHeight())},
-        {},
-        0.0F,
-        WHITE
-    );
-
-    EndShaderMode();
-}
-
-auto Viewer::drawStatus() const -> void
-{
-    constexpr Color background{.r = 18, .g = 20, .b = 26, .a = 230};
-
-    constexpr Color text{.r = 242, .g = 237, .b = 219, .a = 255};
-
-    const auto speed = isPaused_ ? std::string("Paused") : formatSpeed(generationsPerSecond_);
-
-    const auto detail =
-        std::format("{}{}", isPaused_ ? "" : "generations/s   ", options_.at(selected_).name);
-
-    const auto speedWidth = MeasureText(speed.c_str(), 30);
-
-    const auto y = GetScreenHeight() - 46;
-
-    DrawRectangle(0, y, speedWidth + MeasureText(detail.c_str(), 20) + 42, 46, background);
-
-    DrawText(speed.c_str(), 16, y + 9, 30, text);
-
-    DrawText(detail.c_str(), speedWidth + 26, y + 16, 20, text);
+    window_.setTitle(std::format("Game of Life - {} - {}", speed, options_.at(selected_).name));
 }
 
 auto Viewer::selectNextEngine() -> void
@@ -263,13 +183,6 @@ auto Viewer::selectNextEngine() -> void
     selected_ = (selected_ + 1) % options_.size();
 
     engine_ = options_.at(selected_).create(engine_->grid());
-}
-
-auto Viewer::visibleCells() const -> Vector2
-{
-    return {
-        .x = static_cast<float>(GetScreenWidth()) / zoom_,
-        .y = static_cast<float>(GetScreenHeight()) / zoom_};
 }
 
 } // namespace Life

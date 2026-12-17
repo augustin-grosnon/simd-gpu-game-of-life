@@ -1,0 +1,13 @@
+#ifndef SHADERS_HPP
+#define SHADERS_HPP
+
+namespace Life
+{
+
+inline constexpr auto vertexShader = R"(@VERTEX_SHADER@)";
+
+inline constexpr auto fragmentShader = R"(@FRAGMENT_SHADER@)";
+
+} // namespace Life
+
+#endif // SHADERS_HPP
