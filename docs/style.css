@@ -934,8 +934,10 @@ footer {
 }
 
 .code .ln {
-    white-space: pre;
-    padding: 0 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 0 12px 0 calc(12px + 4ch);
+    text-indent: -4ch;
 }
 
 .code .ln.cm {
@@ -1072,4 +1074,26 @@ footer {
 .t3c.res {
     margin-left: 8px;
     border-color: var(--ink);
+}
+
+@media (max-width: 560px) {
+    .code {
+        font-size: 11px;
+    }
+
+    #r-size,
+    #cmp-size-seg {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    #r-size button:nth-child(n + 5),
+    #cmp-size-seg button:nth-child(n + 5) {
+        margin-top: -1px;
+    }
+
+    #r-size button:nth-child(4n + 1),
+    #cmp-size-seg button:nth-child(4n + 1) {
+        margin-left: 0;
+    }
 }

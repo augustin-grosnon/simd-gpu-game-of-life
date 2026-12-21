@@ -374,11 +374,16 @@ function packing() {
     const sizes = [512, 1024, 2048, 4096, 8192, 16384, 32768, 65536];
     const svg = $("#m-svg");
     const lo = 5,
-        hi = 10.2,
-        X0 = 20,
+        hi = 10.2;
+    let X0 = 20,
         X1 = 800;
     const px = (bytes) => X0 + ((Math.log10(bytes) - lo) / (hi - lo)) * (X1 - X0);
     function mem() {
+        const width = Math.round(svg.clientWidth) || 820;
+        const narrow = width < 560;
+        svg.setAttribute("viewBox", `0 0 ${narrow ? width : 820} 150`);
+        X0 = narrow ? 8 : 20;
+        X1 = narrow ? width - 24 : 800;
         const n = sizes[+$("#m-size").value];
         $("#m-out").textContent = `${n}x${n}`;
         const bytes = n * n,
@@ -411,6 +416,7 @@ function packing() {
         );
     }
     $("#m-size").addEventListener("input", mem);
+    new ResizeObserver(mem).observe(svg);
     dataListeners.push(mem);
     mem();
 
@@ -751,9 +757,7 @@ function simd() {
 function threads() {
     const svg = $("#t-svg");
     const rows = 32,
-        RH = 9,
-        X = 20,
-        W = 300;
+        RH = 9;
     let T = 4,
         hot = -1,
         phase = 0;
@@ -761,7 +765,15 @@ function threads() {
         const cores = Math.min(bench().sys.physicalCores, 8);
         T = Math.min(T, cores);
         const height = Math.max(rows * RH + 40, cores * 76 + 30);
-        svg.setAttribute("viewBox", `0 0 700 ${height}`);
+        const width = Math.round(svg.clientWidth) || 700;
+        const narrow = width < 560;
+        const VW = narrow ? width : 700;
+        const X = narrow ? 0 : 20,
+            W = narrow ? Math.round(VW * 0.42) : 300,
+            CX = narrow ? W + 34 : 420,
+            CW = VW - CX - (narrow ? 1 : 30),
+            BW = narrow ? Math.floor((CW - 24) / 2) : 100;
+        svg.setAttribute("viewBox", `0 0 ${VW} ${height}`);
         svg.replaceChildren();
         const bands = Array.from({ length: T }, (_, k) => [Math.floor((rows * k) / T), Math.floor((rows * (k + 1)) / T)]);
         const tones = ["rgba(0,0,0,0.07)", "rgba(0,0,0,0.15)"];
@@ -770,25 +782,25 @@ function threads() {
             svg.append(s("rect", { x: X, y: 20 + a * RH, width: W, height: (b - a) * RH, fill: tones[k % 2], stroke: on ? css("--accent") : css("--ink"), "stroke-width": on ? 3 : 1, onpointerenter: () => ((hot = k), draw()), onpointerleave: () => ((hot = -1), draw()) }));
             const y = a * RH + ((phase * 2) % ((b - a) * RH));
             svg.append(s("rect", { x: X, y: 20 + y, width: W, height: 4, fill: css("--accent"), "pointer-events": "none" }));
-            svg.append(s("text", { x: X + W - 10, y: 20 + ((a + b) / 2) * RH + 5, "text-anchor": "end", "font-size": 13, "font-weight": 700, "pointer-events": "none", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke", text: `Rows ${Math.round(a * 128)} to ${Math.round(b * 128) - 1} of 4096` }));
+            svg.append(s("text", { x: X + W - 10, y: 20 + ((a + b) / 2) * RH + 5, "text-anchor": "end", "font-size": narrow ? 12 : 13, "font-weight": 700, "pointer-events": "none", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke", text: `Rows ${Math.round(a * 128)} to ${Math.round(b * 128) - 1}${narrow ? "" : " of 4096"}` }));
         });
-        svg.append(s("text", { x: X, y: 12, "font-size": 12, class: "dim", text: "Rows of the grid, split into bands" }));
+        svg.append(s("text", { x: X, y: 12, "font-size": 12, class: "dim", text: narrow ? "Rows of a 4096-row grid" : "Rows of the grid, split into bands" }));
         for (let c = 0; c < cores; c++) {
             const y = 20 + c * 76,
                 used = c < T,
                 on = c === hot;
-            svg.append(s("rect", { x: 420, y, width: 250, height: 62, fill: "none", stroke: on ? css("--accent") : used ? css("--ink") : css("--line"), "stroke-width": on ? 3 : 1, onpointerenter: () => ((hot = c < T ? c : -1), draw()), onpointerleave: () => ((hot = -1), draw()) }));
-            svg.append(s("text", { x: 434, y: y + 22, "font-size": 14, "font-weight": 700, "pointer-events": "none", text: `Core ${c}` }));
+            svg.append(s("rect", { x: CX, y, width: CW, height: 62, fill: "none", stroke: on ? css("--accent") : used ? css("--ink") : css("--line"), "stroke-width": on ? 3 : 1, onpointerenter: () => ((hot = c < T ? c : -1), draw()), onpointerleave: () => ((hot = -1), draw()) }));
+            svg.append(s("text", { x: CX + 10, y: y + 22, "font-size": 14, "font-weight": 700, "pointer-events": "none", text: `Core ${c}` }));
             svg.append(
-                s("rect", { x: 434, y: y + 32, width: 100, height: 22, fill: used ? css("--ink") : "none", stroke: css("--ink") }),
-                s("text", { x: 484, y: y + 48, "text-anchor": "middle", "font-size": 12, style: used ? "fill:var(--paper)" : "fill:var(--dim)", text: used ? `Thread ${c}` : "Not used" }),
-                s("rect", { x: 546, y: y + 32, width: 100, height: 22, fill: "var(--paper-deep)", stroke: css("--line"), "stroke-dasharray": "3 3" }),
-                s("text", { x: 596, y: y + 48, "text-anchor": "middle", "font-size": 12, class: "dim", text: "Idle thread" })
+                s("rect", { x: CX + 10, y: y + 32, width: BW, height: 22, fill: used ? css("--ink") : "none", stroke: css("--ink") }),
+                s("text", { x: CX + 10 + BW / 2, y: y + 48, "text-anchor": "middle", "font-size": 12, style: used ? "fill:var(--paper)" : "fill:var(--dim)", text: used ? `Thread ${c}` : "Not used" }),
+                s("rect", { x: CX + 14 + BW, y: y + 32, width: BW, height: 22, fill: "var(--paper-deep)", stroke: css("--line"), "stroke-dasharray": "3 3" }),
+                s("text", { x: CX + 14 + BW * 1.5, y: y + 48, "text-anchor": "middle", "font-size": 12, class: "dim", text: narrow ? "Idle" : "Idle thread" })
             );
             if (used) {
                 const [a, b] = bands[c];
                 const my = 20 + ((a + b) / 2) * RH;
-                svg.append(s("path", { d: `M${X + W} ${my} L${X + W + 40} ${my} L${X + W + 40} ${y + 31} L420 ${y + 31}`, fill: "none", stroke: on ? css("--accent") : css("--ink"), "stroke-width": on ? 3 : 1.5, "pointer-events": "none" }));
+                svg.append(s("path", { d: `M${X + W} ${my} L${X + W + (CX - X - W) / 2} ${my} L${X + W + (CX - X - W) / 2} ${y + 31} L${CX} ${y + 31}`, fill: "none", stroke: on ? css("--accent") : css("--ink"), "stroke-width": on ? 3 : 1.5, "pointer-events": "none" }));
             }
         }
     }
@@ -803,6 +815,7 @@ function threads() {
         $("#t-out").textContent = T;
         draw();
     });
+    new ResizeObserver(() => draw()).observe(svg);
     every(svg, 80, () => {
         if (reduce) return;
         phase = (phase + 1) % 1000;
