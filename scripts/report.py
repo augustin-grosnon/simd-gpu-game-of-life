@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -23,16 +23,16 @@ COLORS = {
 
 
 def read_results(path):
+    data = json.loads(path.read_text())
     results = {}
     spreads = []
 
-    with path.open() as file:
-        for row in csv.DictReader(file):
-            size = (int(row["width"]), int(row["height"]))
-            results.setdefault(row["engine"], {})[size] = float(row["median"])
+    for row in data["results"]:
+        size = (row["width"], row["height"])
+        results.setdefault(row["engine"], {})[size] = row["median"]
 
-            for limit in ("minimum", "maximum"):
-                spreads.append(abs(float(row[limit]) / float(row["median"]) - 1))
+        for limit in ("minimum", "maximum"):
+            spreads.append(abs(row[limit] / row["median"] - 1))
 
     gpus = [engine for engine in results if engine.startswith("GPU ")]
     fastest = max(gpus, key=lambda engine: list(results[engine].values())[-1], default=None)
@@ -42,19 +42,11 @@ def read_results(path):
 
     ordered = {engine: results[engine] for engine in COLORS if engine in results}
 
-    return ordered, fastest, max(spreads)
+    return ordered, fastest, max(spreads), data["system"]
 
 
 def clean_name(name):
     return name.replace("(R)", "").replace("(TM)", "")
-
-
-def cpu_name():
-    for line in Path("/proc/cpuinfo").read_text().splitlines():
-        if line.startswith("model name"):
-            return clean_name(line.split(":", 1)[1].strip())
-
-    return "Unknown CPU"
 
 
 def size_name(size):
@@ -102,6 +94,14 @@ def draw_chart(results, path):
     figure.savefig(path, bbox_inches="tight", facecolor="white", metadata={"Date": None})
 
 
+def write_site_data(folder):
+    machines = {
+        path.stem: json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))
+    }
+    text = "window.BENCHMARKS = " + json.dumps(machines, indent=2) + ";\n"
+    (ROOT / "docs" / "benchmarks.js").write_text(text)
+
+
 def format_table(results):
     sizes = list(next(iter(results.values())))
     lines = [
@@ -135,7 +135,7 @@ def main():
 
     machine = sys.argv[1]
     folder = ROOT / "benchmarks" / "results"
-    results, gpu, spread = read_results(folder / f"{machine}.csv")
+    results, gpu, spread, system = read_results(folder / f"{machine}.json")
 
     if spread > 0.1:
         print(
@@ -145,10 +145,12 @@ def main():
 
     draw_chart(results, folder / f"{machine}.svg")
 
-    hardware = cpu_name()
+    hardware = system["cpu"]
 
     if gpu:
         hardware += " and " + clean_name(gpu.removeprefix("GPU "))
+
+    write_site_data(folder)
 
     update_readme(
         machine,

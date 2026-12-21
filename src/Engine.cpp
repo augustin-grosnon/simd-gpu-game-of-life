@@ -3,6 +3,7 @@
 #include "Life/CpuEngine.hpp"
 #include "Life/GpuEngine.hpp"
 #include "Life/Grid.hpp"
+#include "Life/System.hpp"
 
 #include <memory>
 #include <utility>

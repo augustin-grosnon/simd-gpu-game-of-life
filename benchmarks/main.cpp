@@ -1,11 +1,15 @@
 #include "Life/CpuEngine.hpp"
 #include "Life/Engine.hpp"
+#include "Life/GpuEngine.hpp"
 #include "Life/Grid.hpp"
+#include "Life/System.hpp"
 
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <exception>
+#include <format>
 #include <iostream>
 #include <memory>
 #include <print>
@@ -31,6 +35,7 @@ constexpr auto gridSizes = std::to_array<std::pair<int, int>>({
     {8192, 8192},
     {16384, 16384},
     {32768, 32768},
+    {65536, 65536},
 });
 
 struct Entry
@@ -138,28 +143,83 @@ auto measure(
     }
 }
 
+auto escaped(
+    const std::string& text
+) -> std::string
+{
+    std::string result;
+
+    for (const auto letter : text)
+    {
+        if (letter == '"' || letter == '\\')
+        {
+            result += '\\';
+        }
+
+        result += letter;
+    }
+
+    return result;
+}
+
+auto printSystem() -> void
+{
+    const auto system = Life::systemInfo();
+
+    std::println(R"(  "system": {{)");
+    std::println(R"(    "os": "{}",)", escaped(system.os));
+    std::println(R"(    "cpu": "{}",)", escaped(system.cpu));
+    std::println(R"(    "logicalProcessors": {},)", system.logicalProcessors);
+    std::println(R"(    "physicalCores": {},)", system.physicalCores);
+    std::println(R"(    "l1dBytes": {},)", system.l1dBytes);
+    std::println(R"(    "l2Bytes": {},)", system.l2Bytes);
+    std::println(R"(    "l3Bytes": {},)", system.l3Bytes);
+
+    std::string gpus;
+
+    for (const auto& name : Life::GpuEngine::deviceNames())
+    {
+        gpus += std::format(R"({}"{}")", gpus.empty() ? "" : ", ", escaped(name));
+    }
+
+    std::println(R"(    "gpus": [{}])", gpus);
+    std::println("  }},");
+    std::println(R"(  "settings": {{"runs": {}, "secondsPerRun": {}}},)", passCount, secondsPerRun);
+}
+
 auto run() -> void
 {
     auto entries = createEntries();
 
     measure(entries);
 
-    std::println("engine,width,height,median,minimum,maximum");
+    std::println("{{");
 
-    for (auto& entry : entries)
+    printSystem();
+
+    std::println(R"(  "results": [)");
+
+    for (auto position = std::size_t{}; position < entries.size(); ++position)
     {
+        auto& entry = entries.at(position);
+
         std::ranges::sort(entry.speeds);
 
         std::println(
-            "\"{}\",{},{},{:.1f},{:.1f},{:.1f}",
-            entry.name,
+            R"(    {{"engine": "{}", "width": {}, "height": {}, "median": {:.1f}, )"
+            R"("minimum": {:.1f}, "maximum": {:.1f}}}{})",
+            escaped(entry.name),
             entry.width,
             entry.height,
             entry.speeds.at(entry.speeds.size() / 2),
             entry.speeds.front(),
-            entry.speeds.back()
+            entry.speeds.back(),
+            position + 1 < entries.size() ? "," : ""
         );
     }
+
+    std::println("  ]");
+    std::println("}}");
 }
 
 } // namespace

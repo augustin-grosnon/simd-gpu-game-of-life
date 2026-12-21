@@ -13,6 +13,25 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "GAME_OF_LIFE_BUILD_VIEWER": "ON"
+            },
+            "condition": {
+                "type": "notEquals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "release-windows",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/release",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "GAME_OF_LIFE_BUILD_VIEWER": "ON"
             }
         },
         {
@@ -42,6 +61,10 @@
         {
             "name": "release",
             "configurePreset": "release"
+        },
+        {
+            "name": "release-windows",
+            "configurePreset": "release-windows"
         },
         {
             "name": "testing",

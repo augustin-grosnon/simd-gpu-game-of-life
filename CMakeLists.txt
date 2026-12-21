@@ -22,6 +22,10 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if (MSVC)
+    message(FATAL_ERROR "Use GCC (MinGW-w64) or Clang, the kernels need GNU vector extensions")
+endif()
+
 add_compile_options(
     -Wall
     -Wextra
@@ -52,6 +56,7 @@ add_library(
     src/Engine.cpp
     src/Grid.cpp
     src/Pattern.cpp
+    src/System.cpp
 
     src/Cpu/CpuEngine.cpp
     src/Cpu/StepRows64.cpp

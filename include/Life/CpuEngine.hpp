@@ -3,6 +3,7 @@
 
 #include "Life/Engine.hpp"
 #include "Life/Grid.hpp"
+#include "Life/System.hpp"
 
 #include <array>
 #include <cstddef>
@@ -21,9 +22,6 @@ enum class Simd : std::uint8_t
 
 [[nodiscard]]
 auto isSupported(Simd simd) -> bool;
-
-[[nodiscard]]
-auto physicalCores() -> std::vector<int>;
 
 class CpuEngine final : public Engine
 {

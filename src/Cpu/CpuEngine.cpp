@@ -2,16 +2,12 @@
 
 #include "Cpu/StepRows.hpp"
 #include "Life/Grid.hpp"
+#include "Life/System.hpp"
 
 #include <algorithm>
 #include <barrier>
 #include <cstddef>
-#include <format>
-#include <fstream>
-#include <sched.h>
-#include <set>
 #include <stdexcept>
-#include <string>
 #include <thread>
 #include <vector>
 
@@ -50,19 +46,6 @@ auto stepRowsFor(
     return stepRows64;
 }
 
-auto pinToCore(
-    int core
-) -> void
-{
-    cpu_set_t cores;
-
-    CPU_ZERO(&cores);
-
-    CPU_SET(core, &cores);
-
-    sched_setaffinity(0, sizeof(cores), &cores);
-}
-
 } // namespace
 
 auto isSupported(
@@ -84,42 +67,6 @@ auto isSupported(
 #endif
 
     return simd == Simd::None;
-}
-
-auto physicalCores() -> std::vector<int>
-{
-    cpu_set_t allowed;
-
-    CPU_ZERO(&allowed);
-
-    sched_getaffinity(0, sizeof(allowed), &allowed);
-
-    std::set<std::string> seen;
-
-    std::vector<int> cores;
-
-    for (auto cpu = 0; cpu < CPU_SETSIZE; ++cpu)
-    {
-        if (!CPU_ISSET(cpu, &allowed))
-        {
-            continue;
-        }
-
-        std::ifstream file(
-            std::format("/sys/devices/system/cpu/cpu{}/topology/thread_siblings_list", cpu)
-        );
-
-        auto siblings = std::to_string(cpu);
-
-        std::getline(file, siblings);
-
-        if (seen.insert(siblings).second)
-        {
-            cores.push_back(cpu);
-        }
-    }
-
-    return cores;
 }
 
 CpuEngine::CpuEngine(
@@ -180,7 +127,7 @@ auto CpuEngine::advance(
     };
 
     const auto run = [&](int thread) -> void {
-        pinToCore(cores_.at(static_cast<std::size_t>(thread) % cores_.size()));
+        pinCurrentThread(cores_.at(static_cast<std::size_t>(thread) % cores_.size()));
 
         const auto first = height * thread / threadCount_;
 
