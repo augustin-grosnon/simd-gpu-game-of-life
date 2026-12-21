@@ -296,7 +296,7 @@
         <div class="facts">
             <span class="lead"><b id="u-valid">512x128</b> cells still correct</span>
             <span><b>448x64</b> cells are kept</span>
-            <span><b>14%</b> of the work is repeated by neighboring groups</span>
+            <span><b>56%</b> of the computed cells are not kept, because neighboring groups compute them too</span>
         </div>
     </div>
     <p class="note">A work-group is a team of 64 work-items that run together and share a fast local memory. It loads 512 rows, plus 32 extra cells on each side. Its outer cells are missing neighbors that belong to other groups, so after one generation they are wrong, and the wrong area grows inward by one cell per generation. After 32 generations, the central 448x64 cells are still correct, and only those are written back. The next group starts further down so that every cell is kept by exactly one group.</p>

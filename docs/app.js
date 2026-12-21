@@ -136,7 +136,7 @@ function intro() {
         $("#hero-slow-bar").style.width = `${Math.max(1, (slow / fastValue) * 100)}%`;
         setText("hero-ratio", `${(fastValue / slow).toFixed(0)}x`);
         $$(".n-cores").forEach((e) => (e.textContent = d.sys.physicalCores));
-        setText("res-hw", `${clean(d.sys.cpu)}${d.sys.gpus && d.sys.gpus.length ? " and " + clean(d.sys.gpus[0]) : ""}, on ${d.sys.os}`);
+        setText("res-hw", `${clean(d.sys.cpu)}${d.series.find((x) => x.id === "gpu") ? " and " + clean(d.series.find((x) => x.id === "gpu").name.slice(5)) : ""}, on ${d.sys.os}`);
         setText("res-runs", d.runs);
         const eight = d.nearest(8192);
         setText("t-size", `${eight}x${eight}`);
@@ -770,7 +770,7 @@ function threads() {
             svg.append(s("rect", { x: X, y: 20 + a * RH, width: W, height: (b - a) * RH, fill: tones[k % 2], stroke: on ? css("--accent") : css("--ink"), "stroke-width": on ? 3 : 1, onpointerenter: () => ((hot = k), draw()), onpointerleave: () => ((hot = -1), draw()) }));
             const y = a * RH + ((phase * 2) % ((b - a) * RH));
             svg.append(s("rect", { x: X, y: 20 + y, width: W, height: 4, fill: css("--accent"), "pointer-events": "none" }));
-            svg.append(s("text", { x: X + W - 10, y: 20 + ((a + b) / 2) * RH + 5, "text-anchor": "end", "font-size": 13, "font-weight": 700, "pointer-events": "none", text: `Rows ${Math.round(a * 128)} to ${Math.round(b * 128) - 1} of 4096` }));
+            svg.append(s("text", { x: X + W - 10, y: 20 + ((a + b) / 2) * RH + 5, "text-anchor": "end", "font-size": 13, "font-weight": 700, "pointer-events": "none", stroke: "var(--paper)", "stroke-width": 4, "paint-order": "stroke", text: `Rows ${Math.round(a * 128)} to ${Math.round(b * 128) - 1} of 4096` }));
         });
         svg.append(s("text", { x: X, y: 12, "font-size": 12, class: "dim", text: "Rows of the grid, split into bands" }));
         for (let c = 0; c < cores; c++) {
