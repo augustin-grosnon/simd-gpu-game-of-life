@@ -28,7 +28,20 @@ Conway's Game of Life in C++23, written to compare the same algorithm on a CPU a
 ### Desktop
 
 <!-- desktop -->
-Not measured yet. Run `./scripts/benchmark.sh desktop`.
+AMD Ryzen 7 7700X 8-Core Processor and NVIDIA GeForce RTX 5080, median generations per second. Every run was within 22% of its median.
+
+| Grid | CPU AVX-512 | GPU | CPU AVX2 | CPU 64-bit | CPU 64-bit, 1 thread |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 512x512 | 1,141,081 | 1,879,062 | 970,897 | 317,224 | 63,482 |
+| 1024x1024 | 592,649 | 1,873,590 | 468,559 | 101,706 | 16,054 |
+| 2048x2048 | 236,866 | 1,709,704 | 160,590 | 28,045 | 4,020 |
+| 4096x4096 | 70,799 | 536,097 | 43,897 | 7,353 | 1,013 |
+| 8192x8192 | 18,251 | 167,720 | 11,251 | 1,878 | 252 |
+| 16384x16384 | 4,472 | 46,036 | 2,834 | 472 | 63 |
+| 32768x32768 | 1,096 | 11,930 | 703 | 119 | 16 |
+| 65536x65536 | 280 | 2,975 | 174 | 30 | 4 |
+
+![Cells per second by grid size](benchmarks/results/desktop.svg)
 <!-- end desktop -->
 
 Each number is the median of 7 runs of about 2 seconds. The runs of all engines and sizes are shuffled over the whole benchmark, so a slow moment of the machine does not hit a single result. Each engine warms up before every run, and only the generations are timed, including the wait for the GPU to finish. Creating the engine and copying the grid to the GPU are left out.
@@ -51,7 +64,7 @@ CPU engines use one thread per physical core, except the single-threaded one. Wi
 
 ## Build
 
-Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensions (GCC or Clang, tested with GCC 16 and Clang 22, MinGW-w64 on Windows), the OpenCL headers and loader, GLFW 3 and GLEW. GoogleTest is downloaded when it is not installed. MSVC is not supported.
+Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensions (GCC or Clang, tested with GCC 16 and Clang 22, MinGW-w64 on Windows), the OpenCL headers and loader, GLFW 3 and GLEW. GoogleTest is downloaded when it is not installed. MSVC is not supported. On Windows, if the OpenCL headers of the GPU vendor are too old, clone the Khronos OpenCL-Headers and OpenCL-CLHPP and set `OPENCL_INCLUDE_DIRS` to their folders (`OpenCL-Headers` and `OpenCL-CLHPP/include`). Set `RC` to the Windows SDK `rc.exe` if the build cannot find it.
 
 | Command | Result |
 | --- | --- |
