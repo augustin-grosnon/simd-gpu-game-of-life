@@ -59,7 +59,7 @@ def main():
 
     folder = ROOT / "benchmarks" / "results"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{machine}.json").write_text(json.dumps(data, indent=2) + "\n")
+    (folder / f"{machine}.json").write_text(json.dumps(data, indent=2) + "\n", newline="\n")
 
     run(sys.executable, "scripts/report.py", machine)
 

@@ -32,6 +32,11 @@ add_compile_options(
     -Wpedantic
 )
 
+set(OPENCL_INCLUDE_DIRS "$ENV{OPENCL_INCLUDE_DIRS}" CACHE STRING "Folders with the Khronos OpenCL and OpenCL C++ headers, searched before the system ones")
+if (OPENCL_INCLUDE_DIRS)
+    include_directories(BEFORE SYSTEM ${OPENCL_INCLUDE_DIRS})
+endif ()
+
 find_package(OpenCL REQUIRED)
 find_package(Threads REQUIRED)
 

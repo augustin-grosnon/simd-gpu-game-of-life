@@ -11,6 +11,10 @@
 #include <thread>
 #include <vector>
 
+#ifdef __x86_64__
+#include <cpuid.h>
+#endif
+
 namespace Life
 {
 
@@ -53,13 +57,50 @@ auto isSupported(
 ) -> bool
 {
 #ifdef __x86_64__
+    if (simd == Simd::None)
+    {
+        return true;
+    }
+
+    unsigned eax = 0;
+    unsigned ebx = 0;
+    unsigned ecx = 0;
+    unsigned edx = 0;
+
+    if (__get_cpuid_max(0, nullptr) < 7)
+    {
+        return false;
+    }
+
+    __get_cpuid(1, &eax, &ebx, &ecx, &edx);
+
+    constexpr unsigned osxsave = 1U << 27;
+    constexpr unsigned avx = 1U << 28;
+
+    if ((ecx & osxsave) == 0 || (ecx & avx) == 0)
+    {
+        return false;
+    }
+
+    // NOLINTBEGIN(misc-const-correctness)
+    unsigned xcrLow = 0;
+    unsigned xcrHigh = 0;
+    __asm__ volatile("xgetbv" : "=a"(xcrLow), "=d"(xcrHigh) : "c"(0));
+    // NOLINTEND(misc-const-correctness)
+
+    constexpr unsigned avxState = 0x6;
+    constexpr unsigned avx512State = 0xE6;
+
+    __get_cpuid_count(7, 0, &eax, &ebx, &ecx, &edx);
+
     switch (simd)
     {
     case Simd::Avx512:
-        return __builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512vbmi2");
+        return (xcrLow & avx512State) == avx512State && (ebx & (1U << 16)) != 0 &&
+               (ecx & (1U << 6)) != 0;
 
     case Simd::Avx2:
-        return __builtin_cpu_supports("avx2");
+        return (xcrLow & avxState) == avxState && (ebx & (1U << 5)) != 0;
 
     case Simd::None:
         break;

@@ -99,7 +99,7 @@ def write_site_data(folder):
         path.stem: json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))
     }
     text = "window.BENCHMARKS = " + json.dumps(machines, indent=2) + ";\n"
-    (ROOT / "docs" / "benchmarks.js").write_text(text)
+    (ROOT / "docs" / "benchmarks.js").write_text(text, newline="\n")
 
 
 def format_table(results):
@@ -126,7 +126,7 @@ def update_readme(machine, content):
     if count != 1:
         sys.exit(f"README.md has no section for '{machine}'")
 
-    path.write_text(text)
+    path.write_text(text, newline="\n")
 
 
 def main():
