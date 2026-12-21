@@ -1064,7 +1064,7 @@ function pipeline() {
             h("div", { class: "step", text: `Stage ${sel + 1} of ${all[lane].length}, ${sel < loopStart ? "runs once at startup" : "repeats for every frame"}` }),
             h("h3", { text: cur.t }),
             h("p", { text: cur.text }),
-            h("p", { class: "src", style: "margin:0" }, h("a", { href: "../" + cur.file }, cur.file), cur.link ? h("span", {}, "   ") : null, cur.link ? h("a", { href: cur.link }, "Read the section") : null)
+            h("p", { class: "src", style: "margin:0" }, h("a", { href: "https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/" + cur.file }, cur.file), cur.link ? h("span", {}, "   ") : null, cur.link ? h("a", { href: cur.link }, "Read the section") : null)
         );
         draw();
     }

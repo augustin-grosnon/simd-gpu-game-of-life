@@ -131,7 +131,7 @@
             <p class="note" style="margin-top:0">The hatched cells are padding, an empty border around the grid. A cell on the edge of the grid has neighbors outside it. Without padding, every read would first check if the neighbor is inside the grid. With padding, those reads just return dead cells, so the check is not needed. Hover a cell to see its 8 neighbors.</p>
         </div>
     </div>
-    <div class="src"><a href="../include/Life/Grid.hpp">Grid.hpp</a></div>
+    <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/include/Life/Grid.hpp">Grid.hpp</a></div>
 </section>
 
 <section id="counting">
@@ -178,7 +178,7 @@
         </div>
         <div class="facts"><span class="lead"><b>10</b> instructions instead of 28 operations</span></div>
     </div>
-    <div class="src"><a href="../src/Cpu/StepRowsKernel.hpp">StepRowsKernel.hpp</a></div>
+    <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/StepRowsKernel.hpp">StepRowsKernel.hpp</a></div>
 </section>
 
 <section id="simd">
@@ -222,7 +222,7 @@
         <div class="kernels" id="d-kernels"></div>
         <p class="note">The same source code is compiled three times, for 1, 4 and 8 blocks. When the program starts, it asks the processor which instruction sets it supports and uses the widest version.</p>
     </div>
-    <div class="src"><a href="../src/Cpu/StepRowsAvx512.cpp">StepRowsAvx512.cpp</a></div>
+    <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/StepRowsAvx512.cpp">StepRowsAvx512.cpp</a></div>
 </section>
 
 <section id="threads">
@@ -240,7 +240,7 @@
         </div>
     </div>
     <p class="note">The program starts one thread per physical core. The machine used for the results has <span class="n-cores"></span>, so it runs <span class="n-cores"></span> threads, and another machine would run another number. Each thread is pinned to its core, so the operating system does not move it around. A core can also run a second hardware thread (hyper-threading), but it shares the core's execution units, so the program leaves it idle. Hover a band or a core to see the link.</p>
-    <div class="src"><a href="../src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
+    <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
 </section>
 
 <section id="passes">
@@ -266,7 +266,7 @@
     </div>
     <p class="note">The horizontal axis is the rows of the grid, split into two bands for two threads. The vertical axis is the generation. Each thread moves a tile of 16 rows through all generations while the tile stays in the CPU cache. A generation needs the rows around it from the previous generation, so each higher generation of the tile lags one row behind the one below.</p>
     <p class="note">Near the border between two bands, a thread would need rows that the other thread has not finished. Each band stops short of the border by one more row per generation. After the threads wait for each other, the second phase fills the triangle left at the border.</p>
-    <div class="src"><a href="../src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
+    <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
 </section>
 
 <section id="gpu">
@@ -301,7 +301,7 @@
     </div>
     <p class="note">A work-group is a team of 64 work-items that run together and share a fast local memory. It loads 512 rows, plus 32 extra cells on each side. Its outer cells are missing neighbors that belong to other groups, so after one generation they are wrong, and the wrong area grows inward by one cell per generation. After 32 generations, the central 448x64 cells are still correct, and only those are written back. The next group starts further down so that every cell is kept by exactly one group.</p>
     <p class="note">The 32 extra cells on each side are why a pass is 32 generations. The work-items on the right each hold 8 rows in registers, the fastest memory. Only their top and bottom rows go through local memory, because the neighbors need them.</p>
-    <div class="src"><a href="../src/Gpu/Step.cl">Step.cl</a></div>
+    <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Gpu/Step.cl">Step.cl</a></div>
 </section>
 
 <section id="pipeline">
@@ -356,7 +356,7 @@
     </div>
 </section>
 
-<footer><p style="margin:0 0 8px">To run the program, use <code>./scripts/run.sh --engine gpu</code>. Press Tab in the viewer to switch engine.</p>The numbers come from <a href="../benchmarks/results/">benchmarks/results</a>. The <a href="../README.md">README</a> has the build steps.</footer>
+<footer><p style="margin:0 0 8px">To run the program, use <code>./scripts/run.sh --engine gpu</code>. Press Tab in the viewer to switch engine.</p>The numbers come from <a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/tree/main/benchmarks/results">benchmarks/results</a>. The <a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/README.md">README</a> has the build steps.</footer>
 
 </main>
 </div>

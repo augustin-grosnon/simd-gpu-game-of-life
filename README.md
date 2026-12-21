@@ -2,6 +2,8 @@
 
 Conway's Game of Life in C++23, written to compare the same algorithm on a CPU and a GPU.
 
+The [walkthrough page](https://augustin-grosnon.github.io/simd-gpu-game-of-life/) explains each optimization with an example you can change, and charts the benchmark results.
+
 ![The viewer running a random grid](docs/viewer.png)
 
 ## Results
@@ -70,7 +72,7 @@ Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensio
 | --- | --- |
 | `./scripts/run.sh [--engine gpu] [--size 4096] [pattern.rle]` | Builds and runs the viewer |
 | `./scripts/test.sh` | Builds and runs the tests |
-| `./scripts/benchmark.sh <machine>` or `python scripts/benchmark.py <machine>` | Runs the benchmark, saves the results as JSON and updates this page and the [explanation page](docs/index.html) |
+| `./scripts/benchmark.sh <machine>` or `python scripts/benchmark.py <machine>` | Runs the benchmark, saves the results as JSON and updates this page and the walkthrough page |
 | `./scripts/fix.sh` | Fixes lint findings and formatting |
 | `./scripts/check.sh` | Checks formatting and lint, then runs the tests |
 
