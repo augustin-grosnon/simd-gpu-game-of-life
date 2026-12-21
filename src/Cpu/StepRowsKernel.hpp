@@ -6,7 +6,7 @@
 
 #include <cstddef>
 
-#ifdef __AVX512VBMI2__
+#ifdef __AVX512F__
 #include <immintrin.h>
 #endif
 
@@ -51,6 +51,13 @@ private:
         const Block* current, std::ptrdiff_t stride
     ) -> Lane
     {
+#ifdef __AVX512F__
+        if constexpr (Blocks == 8)
+        {
+            return nextLaneTernary(current, stride);
+        }
+#endif
+
         const auto above = sumRow(current - stride);
 
         const auto below = sumRow(current + stride);
@@ -68,6 +75,69 @@ private:
 
         return twoOrThree & (total.ones | load(current));
     }
+
+#ifdef __AVX512F__
+    template <int Table>
+    static auto logic(
+        Lane x, Lane y, Lane z
+    ) -> Lane
+    {
+        return reinterpret_cast<Lane>(_mm512_ternarylogic_epi64(
+            reinterpret_cast<__m512i>(x),
+            reinterpret_cast<__m512i>(y),
+            reinterpret_cast<__m512i>(z),
+            Table
+        ));
+    }
+
+    // * ten ternary logic instructions, from binary-banter.github.io/game-of-life.
+    static auto nextLaneTernary(
+        const Block* current, std::ptrdiff_t stride
+    ) -> Lane
+    {
+        constexpr auto sum = 0x96;
+
+        constexpr auto carry = 0xe8;
+
+        const auto* const above = current - stride;
+
+        const auto* const below = current + stride;
+
+        const auto middle = load(current);
+
+        const auto aboveLeft = left(above);
+
+        const auto aboveRight = right(above);
+
+        const auto belowLeft = left(below);
+
+        const auto belowRight = right(below);
+
+        const auto sideLeft = left(current);
+
+        const auto sideRight = right(current);
+
+        const auto aboveOnes = logic<sum>(aboveRight, load(above), aboveLeft);
+
+        const auto aboveTwos = logic<carry>(aboveRight, load(above), aboveLeft);
+
+        const auto belowOnes = logic<sum>(belowRight, load(below), belowLeft);
+
+        const auto belowTwos = logic<carry>(belowRight, load(below), belowLeft);
+
+        const auto sidesOnes = logic<sum>(aboveOnes, sideRight, sideLeft);
+
+        const auto sidesTwos = logic<carry>(aboveOnes, sideRight, sideLeft);
+
+        const auto first = logic<0x3e>(belowOnes, sidesOnes, middle);
+
+        const auto second = logic<0x5b>(first, middle, sidesTwos);
+
+        const auto third = logic<0x91>(second, belowTwos, aboveTwos);
+
+        return logic<0x58>(third, first, second);
+    }
+#endif
 
     static auto sumRow(
         const Block* middle
