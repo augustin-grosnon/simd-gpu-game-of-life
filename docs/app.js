@@ -783,7 +783,7 @@ function threads() {
                 s("rect", { x: 434, y: y + 32, width: 100, height: 22, fill: used ? css("--ink") : "none", stroke: css("--ink") }),
                 s("text", { x: 484, y: y + 48, "text-anchor": "middle", "font-size": 12, style: used ? "fill:var(--paper)" : "fill:var(--dim)", text: used ? `Thread ${c}` : "Not used" }),
                 s("rect", { x: 546, y: y + 32, width: 100, height: 22, fill: "var(--paper-deep)", stroke: css("--line"), "stroke-dasharray": "3 3" }),
-                s("text", { x: 596, y: y + 48, "text-anchor": "middle", "font-size": 12, class: "dim", text: "Second hardware thread, unused" })
+                s("text", { x: 596, y: y + 48, "text-anchor": "middle", "font-size": 12, class: "dim", text: "Idle thread" })
             );
             if (used) {
                 const [a, b] = bands[c];
@@ -1106,34 +1106,43 @@ function results() {
             const value = h("span", { class: "val", onpointerenter: over, onpointerleave: out }, fmtVal(v) + " ", h("em", { text: v === base ? "" : `${(v / base).toFixed(1)}x` }));
             host.append(label, track, value);
         });
-        compare();
     }
 
+    let cmpSize = 4096;
+    let cmpSet = null;
     function compare() {
         const names = Object.keys(MACHINES);
         const fig = $("#r-compare-fig");
         fig.hidden = names.length < 2;
         if (fig.hidden) return;
         const all = names.map((n) => bench(n));
-        const sz = (b) => b.nearest(d.sizes[size]);
+        const sizes = all[0].sizes;
+        const at = all[0].nearest(cmpSize);
+        if (!cmpSet) cmpSet = seg($("#cmp-size-seg"), sizes.map((n) => ({ v: n, t: n })), at, (v) => ((cmpSize = v), compare()));
+        cmpSet(at, false);
+        const sz = (b) => b.nearest(at);
         const top = (b) => Math.max(...b.series.map((x) => b.at(x.id, sz(b)) || 0));
         const [fast, slow] = [...all].sort((a, b) => top(b) - top(a));
-        const label = { avx512: "AVX-512, all cores", avx2: "AVX2, all cores", gpu: "GPU", t4: "64-bit, all cores", t1: "64-bit, 1 thread" };
         const best = (b) => b.series.reduce((x, y) => ((b.at(y.id, sz(b)) || 0) > (b.at(x.id, sz(b)) || 0) ? y : x));
-        const rows = [{ t: `Fastest of each (${best(fast).short} and ${best(slow).short})`, r: top(fast) / top(slow), strong: true }];
+        const label = { avx512: "AVX-512, all cores", avx2: "AVX2, all cores", gpu: "GPU", t4: "64-bit, all cores", t1: "64-bit, 1 thread" };
+        const rows = [{ t: `Fastest of each (${best(fast).short} and ${best(slow).short})`, a: top(fast), b: top(slow), strong: true }];
         for (const id of ["t1", "t4", "avx2", "avx512", "gpu"]) {
             const a = fast.at(id, sz(fast)),
                 b = slow.at(id, sz(slow));
-            if (a && b) rows.push({ t: label[id], r: a / b });
+            if (a && b) rows.push({ t: label[id], a, b });
         }
-        setText("cmp-title", `${machineName(fast.machine)} compared with ${slow.machine}`);
-        setText("cmp-size", `${d.sizes[size]}x${d.sizes[size]}`);
-        const peak = Math.max(...rows.map((x) => x.r));
+        const F = machineName(fast.machine),
+            S = slow.machine;
+        setText("cmp-title", `${F} compared with ${S}`);
+        setText("cmp-who", fast.machine);
+        setText("cmp-x", `${(rows[0].a / rows[0].b).toFixed(1)}x`);
+        const peak = Math.max(...rows.map((x) => x.a / x.b));
         const host = $("#r-cmp");
         host.replaceChildren();
-        rows.forEach((x) => host.append(h("span", { text: x.t }), h("div", { class: "track" }, h("div", { class: "fill" + (x.strong ? " best" : ""), style: `width:${(x.r / peak) * 100}%` })), h("span", { class: "val" }, h("b", { text: `${x.r.toFixed(1)}x` }))));
+        rows.forEach((x) => host.append(h("span", { text: x.t }), h("div", { class: "track" }, h("div", { class: "fill" + (x.strong ? " best" : ""), style: `width:${(x.a / x.b / peak) * 100}%` })), h("span", { class: "val" }, h("b", { text: `${(x.a / x.b).toFixed(1)}x ` }), h("em", { text: `${fmt(x.a)} vs ${fmt(x.b)}`, style: "display:block" }))));
         const spec = (b) => `${machineName(b.machine)}: ${clean(b.sys.cpu)}, ${b.sys.physicalCores} cores, ${bytesText(b.sys.l3Bytes)} L3${b.sys.gpus && b.sys.gpus.length ? ", " + clean(b.series.find((x) => x.id === "gpu").name.slice(5)) : ""}`;
-        setText("cmp-specs", `${spec(fast)}. ${spec(slow)}.`);
+        setText("cmp-fast", spec(fast));
+        setText("cmp-slow", spec(slow));
     }
 
     const svg = $("#r-chart");
@@ -1198,6 +1207,7 @@ function results() {
         setSeg = setSizeSeg(d.sizes, size, (v) => ((size = v), bars(), chart()));
         bars();
         chart();
+        compare();
     });
 }
 
