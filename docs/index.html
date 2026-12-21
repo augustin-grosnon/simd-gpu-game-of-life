@@ -42,12 +42,13 @@
     </div>
 
     <h3 style="margin-top:44px">Speed of the C++ program</h3>
-    <p class="note" style="margin:0 0 10px">Measured by the project's benchmark on a laptop, on a <span id="hero-size"></span> grid. This is not the demo above. One generation updates every cell of the grid once.</p>
+    <div class="controls"><div class="group"><span>Machine</span><div class="seg" id="hero-machine"></div></div></div>
+    <p class="note" style="margin:0 0 10px">Measured by the project's benchmark on <span id="hero-hw"></span>, on a <span id="hero-size"></span> grid. This is not the demo above. One generation updates every cell of the grid once.</p>
     <div class="bars" style="max-width:760px">
         <span>Slowest version<br><span class="mono dim">64-bit blocks, 1 thread</span></span>
         <div class="track"><div class="fill" id="hero-slow-bar" style="width:3%"></div></div>
         <span class="val"><b id="hero-slow"></b> generations per second</span>
-        <span>Fastest CPU version<br><span class="mono dim" id="hero-fast-name"></span></span>
+        <span>Fastest version<br><span class="mono dim" id="hero-fast-name"></span></span>
         <div class="track"><div class="fill best" style="width:100%"></div></div>
         <span class="val"><b id="hero-fast"></b> generations per second</span>
     </div>
@@ -340,6 +341,11 @@
         </div>
         <div class="bars" id="r-bars"></div>
         <p class="note">Bar length is the speed at the selected grid size. The multiplier compares with 1 thread. A generation updates every cell of the grid once.</p>
+    </div>
+    <div class="fig" id="r-compare-fig">
+        <h3 id="cmp-title" style="margin-top:0"></h3>
+        <div class="bars" id="r-cmp"></div>
+        <p class="note">Speed of the same version on both machines, on a <span id="cmp-size"></span> grid. Change the grid side above to compare other sizes. <span id="cmp-specs"></span></p>
     </div>
     <div class="fig">
         <svg id="r-chart" viewBox="0 0 820 440" width="100%" role="img" aria-label="Speed of each version by grid size"></svg>

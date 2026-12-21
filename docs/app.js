@@ -76,10 +76,22 @@ const onData = (fn) => {
     dataListeners.push(fn);
     fn();
 };
+const machineName = (n) => n.charAt(0).toUpperCase() + n.slice(1);
+const machineSegs = [];
+function machineSwitch(host) {
+    const names = Object.keys(MACHINES);
+    if (names.length < 2) return void (host.closest(".group").hidden = true);
+    const set = seg(host, names.map((n) => ({ v: n, t: machineName(n) })), machine, (v) => {
+        machine = v;
+        machineSegs.forEach((f) => f(v, false));
+        dataListeners.forEach((f) => f());
+    });
+    machineSegs.push(set);
+}
 const clean = (name) => name.replace(/\(R\)|\(TM\)/g, "");
 
-function bench() {
-    const m = MACHINES[machine];
+function bench(name = machine) {
+    const m = MACHINES[name];
     const sys = m.system;
     const sizes = [...new Set(m.results.map((r) => r.width))].sort((a, b) => a - b);
     const series = [];
@@ -99,7 +111,7 @@ function bench() {
         return sr ? sr.v[sizes.indexOf(size)] : undefined;
     };
     const nearest = (size) => sizes.reduce((a, b) => (Math.abs(b - size) < Math.abs(a - size) ? b : a));
-    return { sys, sizes, series, at, nearest, runs: m.settings.runs, machine };
+    return { sys, sizes, series, at, nearest, runs: m.settings.runs, machine: name };
 }
 const bytesText = (b) => (b >= 1048576 ? `${+(b / 1048576).toFixed(2)} MB` : `${Math.round(b / 1024)} KB`);
 const setText = (id, text) => {
@@ -108,17 +120,19 @@ const setText = (id, text) => {
 };
 
 function intro() {
+    machineSwitch($("#hero-machine"));
     onData(() => {
         const d = bench();
         const size = d.nearest(4096);
-        const fastIds = ["avx512", "avx2", "t4"].filter((id) => d.at(id, size));
+        const fastIds = ["avx512", "avx2", "t4", "gpu"].filter((id) => d.at(id, size));
         const fast = fastIds.reduce((a, b) => (d.at(b, size) > d.at(a, size) ? b : a));
         const slow = d.at("t1", size);
         const fastValue = d.at(fast, size);
         setText("hero-size", `${size}x${size}`);
         setText("hero-slow", fmt(slow));
         setText("hero-fast", fmt(fastValue));
-        setText("hero-fast-name", d.series.find((x) => x.id === fast).name + ", one thread per core");
+        setText("hero-fast-name", d.series.find((x) => x.id === fast).name + (fast === "gpu" ? "" : ", one thread per core"));
+        setText("hero-hw", `${clean(d.sys.cpu)}${d.sys.gpus && d.sys.gpus.length ? " and " + clean(d.series.find((x) => x.id === "gpu") ? d.series.find((x) => x.id === "gpu").name.slice(5) : d.sys.gpus[0]) : ""}`);
         $("#hero-slow-bar").style.width = `${Math.max(1, (slow / fastValue) * 100)}%`;
         setText("hero-ratio", `${(fastValue / slow).toFixed(0)}x`);
         $$(".n-cores").forEach((e) => (e.textContent = d.sys.physicalCores));
@@ -1092,6 +1106,34 @@ function results() {
             const value = h("span", { class: "val", onpointerenter: over, onpointerleave: out }, fmtVal(v) + " ", h("em", { text: v === base ? "" : `${(v / base).toFixed(1)}x` }));
             host.append(label, track, value);
         });
+        compare();
+    }
+
+    function compare() {
+        const names = Object.keys(MACHINES);
+        const fig = $("#r-compare-fig");
+        fig.hidden = names.length < 2;
+        if (fig.hidden) return;
+        const all = names.map((n) => bench(n));
+        const sz = (b) => b.nearest(d.sizes[size]);
+        const top = (b) => Math.max(...b.series.map((x) => b.at(x.id, sz(b)) || 0));
+        const [fast, slow] = [...all].sort((a, b) => top(b) - top(a));
+        const label = { avx512: "AVX-512, all cores", avx2: "AVX2, all cores", gpu: "GPU", t4: "64-bit, all cores", t1: "64-bit, 1 thread" };
+        const best = (b) => b.series.reduce((x, y) => ((b.at(y.id, sz(b)) || 0) > (b.at(x.id, sz(b)) || 0) ? y : x));
+        const rows = [{ t: `Fastest of each (${best(fast).short} and ${best(slow).short})`, r: top(fast) / top(slow), strong: true }];
+        for (const id of ["t1", "t4", "avx2", "avx512", "gpu"]) {
+            const a = fast.at(id, sz(fast)),
+                b = slow.at(id, sz(slow));
+            if (a && b) rows.push({ t: label[id], r: a / b });
+        }
+        setText("cmp-title", `${machineName(fast.machine)} compared with ${slow.machine}`);
+        setText("cmp-size", `${d.sizes[size]}x${d.sizes[size]}`);
+        const peak = Math.max(...rows.map((x) => x.r));
+        const host = $("#r-cmp");
+        host.replaceChildren();
+        rows.forEach((x) => host.append(h("span", { text: x.t }), h("div", { class: "track" }, h("div", { class: "fill" + (x.strong ? " best" : ""), style: `width:${(x.r / peak) * 100}%` })), h("span", { class: "val" }, h("b", { text: `${x.r.toFixed(1)}x` }))));
+        const spec = (b) => `${machineName(b.machine)}: ${clean(b.sys.cpu)}, ${b.sys.physicalCores} cores, ${bytesText(b.sys.l3Bytes)} L3${b.sys.gpus && b.sys.gpus.length ? ", " + clean(b.series.find((x) => x.id === "gpu").name.slice(5)) : ""}`;
+        setText("cmp-specs", `${spec(fast)}. ${spec(slow)}.`);
     }
 
     const svg = $("#r-chart");
@@ -1149,12 +1191,7 @@ function results() {
         chart();
     }
     seg($("#r-unit"), [{ v: "gen", t: "Generations per second" }, { v: "cells", t: "Cells per second" }], unit, (v) => ((unit = v), bars(), chart()));
-    const names = Object.keys(MACHINES);
-    if (names.length > 1) seg($("#r-machine"), names.map((n) => ({ v: n, t: n })), machine, (v) => {
-        machine = v;
-        dataListeners.forEach((f) => f());
-    });
-    else $("#r-machine-group").hidden = true;
+    machineSwitch($("#r-machine"));
     onData(() => {
         d = bench();
         size = Math.min(d.sizes.indexOf(d.nearest(4096)), d.sizes.length - 1);
