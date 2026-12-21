@@ -9,17 +9,18 @@ Conway's Game of Life in C++23, written to compare the same algorithm on a CPU a
 ### Laptop
 
 <!-- laptop -->
-11th Gen Intel Core i5-1135G7 @ 2.40GHz and Intel Iris Xe Graphics, median generations per second. Every run was within 29% of its median.
+11th Gen Intel Core i5-1135G7 @ 2.40GHz and Intel Iris Xe Graphics, median generations per second. Every run was within 24% of its median.
 
 | Grid | CPU AVX-512 | GPU | CPU AVX2 | CPU 64-bit | CPU 64-bit, 1 thread |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 512x512 | 1,053,759 | 408,468 | 462,116 | 155,599 | 49,921 |
-| 1024x1024 | 394,716 | 214,563 | 148,964 | 41,468 | 12,771 |
-| 2048x2048 | 111,333 | 76,556 | 41,789 | 10,952 | 3,304 |
-| 4096x4096 | 30,204 | 20,517 | 10,466 | 2,774 | 801 |
-| 8192x8192 | 7,158 | 5,546 | 2,787 | 699 | 199 |
-| 16384x16384 | 1,555 | 1,421 | 707 | 175 | 50 |
-| 32768x32768 | 353 | 358 | 175 | 44 | 12 |
+| 512x512 | 1,198,468 | 425,841 | 485,604 | 165,382 | 52,807 |
+| 1024x1024 | 343,951 | 218,132 | 156,270 | 43,683 | 13,276 |
+| 2048x2048 | 118,443 | 77,900 | 44,704 | 11,573 | 3,350 |
+| 4096x4096 | 33,300 | 21,162 | 11,755 | 2,964 | 843 |
+| 8192x8192 | 8,076 | 5,640 | 3,030 | 752 | 210 |
+| 16384x16384 | 1,777 | 1,459 | 756 | 186 | 52 |
+| 32768x32768 | 364 | 364 | 194 | 47 | 13 |
+| 65536x65536 | 91 | 86 | 48 | 12 | 3 |
 
 ![Cells per second by grid size](benchmarks/results/laptop.svg)
 <!-- end laptop -->
@@ -38,7 +39,7 @@ CPU engines use one thread per physical core, except the single-threaded one. Wi
 
 **Packing.** A cell is one bit, and a 64-bit block holds 64 cells. Empty padding surrounds the grid, so reading neighbors needs no bounds check. Cells outside the grid are always dead.
 
-**Counting.** Neighbors are never counted one cell at a time. Bitwise full adders sum the three rows around a block, which gives the next state of all its cells with about 45 bitwise operations and no branch.
+**Counting.** Neighbors are never counted one cell at a time. Bitwise full adders sum the three rows around a block, which gives the next state of all its cells with no branch. The portable kernels need about 28 logic operations plus 12 for the shifts. With AVX-512, each group of three logic operations is one ternary logic instruction, which takes the whole step down to 10 of them plus 6 shifts.
 
 **Several generations per pass.** Reading a large grid from memory takes longer than computing it, so both engines compute up to 32 generations each time they read a cell.
 
@@ -50,17 +51,17 @@ CPU engines use one thread per physical core, except the single-threaded one. Wi
 
 ## Build
 
-Requires Linux, CMake 3.25, a C++23 compiler (tested with GCC 16 and Clang 22), the OpenCL headers and loader, GLFW 3 and GLEW. GoogleTest is downloaded when it is not installed.
+Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensions (GCC or Clang, tested with GCC 16 and Clang 22, MinGW-w64 on Windows), the OpenCL headers and loader, GLFW 3 and GLEW. GoogleTest is downloaded when it is not installed. MSVC is not supported.
 
 | Command | Result |
 | --- | --- |
 | `./scripts/run.sh [--engine gpu] [--size 4096] [pattern.rle]` | Builds and runs the viewer |
 | `./scripts/test.sh` | Builds and runs the tests |
-| `./scripts/benchmark.sh <machine>` | Runs the benchmark and updates this page |
+| `./scripts/benchmark.sh <machine>` or `python scripts/benchmark.py <machine>` | Runs the benchmark, saves the results as JSON and updates this page and the [explanation page](docs/index.html) |
 | `./scripts/fix.sh` | Fixes lint findings and formatting |
 | `./scripts/check.sh` | Checks formatting and lint, then runs the tests |
 
-`benchmark.sh` takes about 7 minutes and needs matplotlib. Plug in laptops and close other programs first. `fix.sh` and `check.sh` need clang-format and clang-tidy 22.
+`benchmark.py` works on Linux and Windows, takes about 10 minutes and needs matplotlib. The JSON file also holds the processor, core count and cache sizes. Plug in laptops and close other programs first. `fix.sh` and `check.sh` need clang-format and clang-tidy 22.
 
 The viewer starts with a random grid of 1024x1024 cells, or with a pattern in the [RLE format](https://conwaylife.com/wiki/Run_Length_Encoded) such as those in [patterns](patterns). `--size` takes a multiple of 512, and `--engine` a part of an engine name, such as `avx2` or `gpu`.
 
@@ -84,7 +85,7 @@ Every engine is compared with a simple cell-by-cell version on random grids of s
 
 This project started as coursework for COMP 426 at Concordia University.
 
-It is inspired by [Game of Life: How a nerdsnipe led to a fast implementation of game of life](https://binary-banter.github.io/game-of-life/) by Julia Dijkstra and Jonathan Brouwer, in particular the GPU kernel that computes several generations in local memory.
+It is inspired by [Game of Life: How a nerdsnipe led to a fast implementation of game of life](https://binary-banter.github.io/game-of-life/) by Julia Dijkstra and Jonathan Brouwer, in particular the GPU kernel that computes several generations in local memory, and the sequence of 10 ternary logic instructions used by the AVX-512 kernel.
 
 ## License
 
