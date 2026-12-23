@@ -131,6 +131,12 @@
             <p class="note" style="margin-top:0">The hatched cells are padding, an empty border around the grid. A cell on the edge of the grid has neighbors outside it. Without padding, every read would first check if the neighbor is inside the grid. With padding, those reads just return dead cells, so the check is not needed. Hover a cell to see its 8 neighbors.</p>
         </div>
     </div>
+
+    <div class="fig">
+        <h3>Speed with 1 byte and 1 bit per cell</h3>
+        <p class="note" style="margin:0 0 12px">Both versions use SIMD, every core and several generations per pass. With 1 bit per cell, one instruction covers 8 times more cells.</p>
+        <div class="impact" data-study="CPU/Cell storage" data-text="with {to} per cell than with {from}"></div>
+    </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/include/Life/Grid.hpp">Grid.hpp</a></div>
 </section>
 
@@ -165,9 +171,16 @@
         </div>
     </div>
     <div class="fig">
+        <h3>Speed of bitwise counting</h3>
+        <p class="note" style="margin:0 0 12px">Both versions run on 1 thread without SIMD. One by one, the program adds the 8 neighbors of each cell, stored as 1 byte per cell. Bitwise counting computes 64 cells at a time.</p>
+        <div class="impact" data-study="CPU/Steps" data-text="with bitwise counting" data-pick="No if/else|1 bit per cell, bitwise counting" data-labels="One by one|Bitwise"></div>
+    </div>
+    <div class="fig">
         <h3>Why avoid if/else</h3>
         <p class="note" style="margin-top:0">A branch makes the processor pick one of two paths depending on a value. To stay fast, it starts down one path before it knows the answer. When it guessed wrong, that work is thrown away, which costs roughly 10 to 20 cycles. The state of a cell in a busy grid is hard to predict, so many guesses would be wrong. A branch also cannot be used with SIMD, since one instruction cannot take a different path for each cell. Bitwise operations run the same instructions for every cell, so there is nothing to guess.</p>
         <div class="facts"><span class="lead">About <b>28</b> logic operations give the next state of 64 cells, with no if/else</span><span>plus 12 operations for the 6 shifts</span></div>
+        <p class="note">Both versions below count neighbors one by one, on 1 thread and with 1 byte per cell.</p>
+        <div class="impact" data-study="CPU/Steps" data-text="without an if/else" data-pick="1 byte per cell, if/else|No if/else" data-labels="With if/else|Without"></div>
     </div>
     <div class="fig">
         <h3>Ten instructions with AVX-512</h3>
@@ -177,6 +190,8 @@
             <div id="t3-table"></div>
         </div>
         <div class="facts"><span class="lead"><b>10</b> instructions instead of 28 operations</span></div>
+        <p class="note">The compiler already merges some of the 28 operations into this instruction, so the gain is smaller than the count suggests.</p>
+        <div class="impact" data-study="CPU/Ternary logic" data-text="with the 10 instructions" data-labels="28 operations|10 instructions"></div>
     </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/StepRowsKernel.hpp">StepRowsKernel.hpp</a></div>
 </section>
@@ -199,6 +214,7 @@
             <span><b id="s-cells">64</b> cells per instruction</span>
             <span id="s-gain"></span>
         </div>
+        <div class="impact" data-study="CPU/Instructions" data-text="with {to} than with {from} instructions"></div>
     </div>
 
     <div class="fig">
@@ -209,6 +225,7 @@
         </div>
         <svg id="sh-svg" viewBox="0 0 700 250" width="100%" style="max-width:700px" role="img" aria-label="Shifting a block needs one bit from its neighbor"></svg>
         <div class="facts"><span class="lead"><b id="sh-count">3</b> instructions</span><span id="sh-text"></span></div>
+        <div class="impact" data-study="CPU/Single-instruction shifts" data-text="with 1 instruction per shift" data-labels="3 instructions|1 instruction"></div>
     </div>
 
     <div class="fig">
@@ -240,6 +257,16 @@
         </div>
     </div>
     <p class="note">The program starts one thread per physical core. The machine used for the results has <span class="n-cores"></span>, so it runs <span class="n-cores"></span> threads, and another machine would run another number. Each thread is pinned to its core, so the operating system does not move it around. A core can also run a second hardware thread (hyper-threading), but it shares the core's execution units, so the program leaves it idle. Hover a band or a core to see the link.</p>
+    <div class="fig">
+        <h3>Speed by number of threads</h3>
+        <p class="note" style="margin:0 0 12px">The cores share the memory and the power limit of the processor, so the speed grows less than the number of threads.</p>
+        <div class="impact" data-study="CPU/Threads" data-text="with {to} threads than with {from}"></div>
+    </div>
+    <div class="fig">
+        <h3>Speed with pinned threads</h3>
+        <p class="note" style="margin:0 0 12px">A thread that moves to another core no longer has its rows in the cache. Two threads can also end up on the same core.</p>
+        <div class="impact" data-study="CPU/Pinned threads" data-text="with pinned threads" data-labels="Not pinned|Pinned"></div>
+    </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
 </section>
 
@@ -266,6 +293,16 @@
     </div>
     <p class="note">The horizontal axis is the rows of the grid, split into two bands for two threads. The vertical axis is the generation. Each thread moves a tile of 16 rows through all generations while the tile stays in the CPU cache. A generation needs the rows around it from the previous generation, so each higher generation of the tile lags one row behind the one below.</p>
     <p class="note">Near the border between two bands, a thread would need rows that the other thread has not finished. Each band stops short of the border by one more row per generation. After the threads wait for each other, the second phase fills the triangle left at the border.</p>
+    <div class="fig">
+        <h3>Speed by generations per pass</h3>
+        <p class="note" style="margin:0 0 12px">With 1 generation per pass, the whole grid is read again for every generation. A grid of 1024x1024 cells fits in the cache, so reading it again costs less.</p>
+        <div class="impact" data-study="CPU/Generations per pass" data-text="with {to} generations per pass than with {from}"></div>
+    </div>
+    <div class="fig">
+        <h3>Speed by rows per tile</h3>
+        <p class="note" style="margin:0 0 12px">Small tiles add overhead. Tiles that are too large no longer fit in the cache of a core.</p>
+        <div class="impact" data-study="CPU/Rows per tile" data-text="with tiles of {to} rows than with {from}"></div>
+    </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
 </section>
 
@@ -301,6 +338,21 @@
     </div>
     <p class="note">A work-group is a team of 64 work-items that run together and share a fast local memory. It loads 512 rows, plus 32 extra cells on each side. Its outer cells are missing neighbors that belong to other groups, so after one generation they are wrong, and the wrong area grows inward by one cell per generation. After 32 generations, the central 448x64 cells are still correct, and only those are written back. The next group starts further down so that every cell is kept by exactly one group.</p>
     <p class="note">The 32 extra cells on each side are why a pass is 32 generations. The work-items on the right each hold 8 rows in registers, the fastest memory. Only their top and bottom rows go through local memory, because the neighbors need them.</p>
+    <div class="fig">
+        <h3>Speed by generations per pass</h3>
+        <p class="note" style="margin:0 0 12px">Each pass reads and writes the GPU's main memory once, so more generations per pass mean fewer reads and writes.</p>
+        <div class="impact" data-study="GPU/Generations per pass" data-text="with {to} generations per pass than with {from}"></div>
+    </div>
+    <div class="fig">
+        <h3>Speed by rows per work-group</h3>
+        <p class="note" style="margin:0 0 12px">The top and bottom 32 rows of a work-group are computed but not kept. A taller work-group wastes a smaller part of its work, but a small grid then has too few of them to keep the GPU busy.</p>
+        <div class="impact" data-study="GPU/Rows per work-group" data-text="with {to} rows than with {from}"></div>
+    </div>
+    <div class="fig">
+        <h3>Speed by rows per work-item</h3>
+        <p class="note" style="margin:0 0 12px">Each work-group loads 512 rows, split between its work-items. With few rows each, they share more rows through local memory. With too many, the rows no longer fit in registers.</p>
+        <div class="impact" data-study="GPU/Rows per work-item" data-text="with {to} rows per work-item than with {from}"></div>
+    </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Gpu/Step.cl">Step.cl</a></div>
 </section>
 
@@ -345,6 +397,13 @@
     <div class="fig">
         <svg id="r-chart" viewBox="0 0 820 440" width="100%" role="img" aria-label="Speed of each version by grid size"></svg>
         <p class="note">The vertical axis is logarithmic. Click a column to select a grid size. Large grids need more work per generation, so generations per second fall for every version. Switch the unit to cells per second to compare sizes. There, the CPU versions slow down on very large grids and the GPU catches up.</p>
+    </div>
+    <div class="fig" id="st-fig">
+        <h3>What each CPU optimization adds</h3>
+        <div class="controls"><div class="group"><span>Grid side</span><div class="seg" id="st-size"></div></div></div>
+        <div class="facts" style="margin:0 0 16px"><span class="lead">The last version is <b id="st-total"></b> faster than the first</span></div>
+        <div class="bars steps" id="st-bars"></div>
+        <p class="note">Each version keeps the changes of the ones above it. A bar starts where the previous one ends, and its length is the gain on a logarithmic scale. <span id="st-note"></span></p>
     </div>
     <div class="fig" id="r-compare-fig">
         <h3 id="cmp-title" style="margin-top:0"></h3>

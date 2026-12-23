@@ -1224,6 +1224,103 @@ function results() {
     });
 }
 
+const speedText = (v) => (v < 10 ? v.toFixed(1) : fmt(v));
+const timesText = (v) => `${v < 10 ? v.toFixed(v < 2 ? 2 : 1) : fmt(v)}x`;
+const gridText = (size) => `${size}x${size} grid`;
+
+function measuredMachine() {
+    return [machine, ...Object.keys(MACHINES)].find((n) => MACHINES[n].optimizations);
+}
+
+function measuredNote(name) {
+    const values = `Generations per second on the ${name}, fastest of ${MACHINES[name].optimizations.settings.runs} runs`;
+    return name === machine ? values : `${values} (${machine} not measured)`;
+}
+
+function findStudy(name, key) {
+    const [engine, study] = key.split("/");
+    return MACHINES[name].optimizations.studies.find((x) => x.engine === engine && x.name === study);
+}
+
+function impact() {
+    const compared = (speeds, from, to) => {
+        const gain = speeds[to] / speeds[from];
+        return { times: timesText(gain < 1 ? 1 / gain : gain), word: gain < 1 ? "slower" : "faster" };
+    };
+    function draw(host) {
+        const { study: key, pick, labels, text } = host.dataset;
+        const name = measuredMachine();
+        const study = name && findStudy(name, key);
+        const picked = pick && pick.split("|");
+        const variants = study ? study.variants.filter((v) => !picked || picked.includes(v.name)) : [];
+        host.hidden = variants.length < 2;
+        if (host.hidden) return void host.replaceChildren();
+
+        const names = variants.map((v, i) => (labels ? labels.split("|")[i] : v.name));
+        const used = picked ? variants.length - 1 : variants.findIndex((v) => v.isUsed);
+        const from = used === 0 ? variants.length - 1 : 0;
+        const phrase = text.replace("{to}", names[used]).replace("{from}", names[from]);
+        const columns = variants[0].speeds.map((row, i) => ({ size: row.width, speeds: variants.map((v) => v.speeds[i].maximum) }));
+
+        const large = columns[columns.length - 1];
+        const lead = compared(large.speeds, from, used);
+        const facts = h("div", { class: "facts" }, h("span", { class: "lead" }, h("b", { text: lead.times }), ` ${lead.word} ${phrase}, on a ${gridText(large.size)}`));
+        columns.slice(0, -1).forEach((c) => {
+            const other = compared(c.speeds, from, used);
+            facts.append(h("span", {}, h("b", { text: other.times }), ` ${other.word} on a ${gridText(c.size)}`));
+        });
+
+        const charts = columns.map((c) => {
+            const top = Math.max(...c.speeds);
+            const rows = variants.map((_, i) => [
+                h("span", { class: i === used ? "used" : "", text: names[i] }),
+                h("div", { class: "track" }, h("div", { class: "fill" + (i === used ? " best" : ""), style: `width:${(c.speeds[i] / top) * 100}%` })),
+                h("span", { class: "val" }, speedText(c.speeds[i]) + " ", h("em", { text: i === from ? "" : timesText(c.speeds[i] / c.speeds[from]) })),
+            ]);
+            return h("div", {}, h("h4", { text: `${c.size}x${c.size}` }), h("div", { class: "bars" }, rows));
+        });
+        const legend = h("div", { class: "legend" }, picked ? null : h("span", {}, h("i", { style: "background:var(--accent)" }), "Used by the program"), h("span", { text: measuredNote(name) }));
+        host.replaceChildren(facts, h("div", { class: "impact-sizes" }, charts), legend);
+    }
+    onData(() => $$(".impact").forEach(draw));
+}
+
+function steps() {
+    let size = null;
+    function draw() {
+        const name = measuredMachine();
+        $("#st-fig").hidden = !name;
+        if (!name) return;
+
+        const { variants } = findStudy(name, "CPU/Steps");
+        const sizes = variants[0].speeds.map((row) => row.width);
+        if (!sizes.includes(size)) size = sizes[sizes.length - 1];
+        seg($("#st-size"), sizes.map((n) => ({ v: n, t: n })), size, (v) => ((size = v), draw()));
+
+        const speeds = variants.map((v) => v.speeds[sizes.indexOf(size)].maximum);
+        const lo = Math.log(Math.min(...speeds)),
+            hi = Math.log(Math.max(...speeds));
+        const at = (v) => ((Math.log(v) - lo) / (hi - lo)) * 100;
+
+        $("#st-bars").replaceChildren(
+            ...variants.flatMap((v, i) => {
+                const start = at(speeds[Math.max(0, i - 1)]),
+                    end = at(speeds[i]);
+                const left = Math.min(start, end);
+                const bar = h("div", { class: "fill", style: `margin-left:min(${left}%, 100% - 2px);width:${Math.abs(end - start)}%` });
+                return [
+                    h("span", { text: v.name }),
+                    h("div", { class: "track" }, bar),
+                    h("span", { class: "val" }, h("b", { text: i ? `${timesText(speeds[i] / speeds[i - 1])} ` : "" }), h("em", { text: speedText(speeds[i]) })),
+                ];
+            })
+        );
+        setText("st-total", timesText(speeds[speeds.length - 1] / speeds[0]));
+        setText("st-note", `${measuredNote(name)}.`);
+    }
+    onData(draw);
+}
+
 function rail() {
     const links = $$("nav.rail a");
     const secs = links.map((a) => $(a.getAttribute("href")));
@@ -1252,4 +1349,6 @@ passes();
 gpu();
 pipeline();
 results();
+impact();
+steps();
 rail();
