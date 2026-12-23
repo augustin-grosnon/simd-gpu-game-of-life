@@ -1,15 +1,12 @@
 #include "Life/CpuEngine.hpp"
 #include "Life/Engine.hpp"
-#include "Life/GpuEngine.hpp"
 #include "Life/Grid.hpp"
-#include "Life/System.hpp"
+#include "Measure.hpp"
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cstddef>
 #include <exception>
-#include <format>
 #include <iostream>
 #include <memory>
 #include <print>
@@ -24,8 +21,6 @@ namespace
 constexpr auto passCount = 7;
 
 constexpr auto secondsPerRun = 2.0;
-
-constexpr auto warmUpSeconds = 0.5;
 
 constexpr auto gridSizes = std::to_array<std::pair<int, int>>({
     {512, 512},
@@ -53,32 +48,6 @@ struct Entry
     std::vector<double> speeds;
 };
 
-auto measureSeconds(
-    Life::Engine& engine, int generations
-) -> double
-{
-    const auto begin = std::chrono::steady_clock::now();
-
-    engine.advance(generations);
-
-    return std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
-}
-
-auto generationsPerRun(
-    Life::Engine& engine
-) -> int
-{
-    for (auto generations = 1;; generations *= 2)
-    {
-        const auto seconds = measureSeconds(engine, generations);
-
-        if (seconds > warmUpSeconds)
-        {
-            return std::max(1, static_cast<int>(generations * secondsPerRun / seconds));
-        }
-    }
-}
-
 auto createEntries() -> std::vector<Entry>
 {
     auto options = Life::availableEngines();
@@ -86,7 +55,7 @@ auto createEntries() -> std::vector<Entry>
     options.push_back({
         .name = "CPU 64-bit, 1 thread",
         .create = [](const Life::Grid& grid) -> std::unique_ptr<Life::Engine> {
-            return std::make_unique<Life::CpuEngine>(grid, Life::Simd::None, 1);
+            return std::make_unique<Life::CpuEngine>(grid, Life::CpuOptions{});
         },
     });
 
@@ -119,7 +88,7 @@ auto measure(
 
     for (auto& entry : entries)
     {
-        entry.generations = generationsPerRun(*entry.engine);
+        entry.generations = Benchmark::generationsPerRun(*entry.engine, secondsPerRun);
 
         order.push_back(&entry);
     }
@@ -136,55 +105,9 @@ auto measure(
         {
             entry->engine->advance(std::max(1, entry->generations / 8));
 
-            entry->speeds.push_back(
-                entry->generations / measureSeconds(*entry->engine, entry->generations)
-            );
+            entry->speeds.push_back(Benchmark::measureSpeed(*entry->engine, entry->generations));
         }
     }
-}
-
-auto escaped(
-    const std::string& text
-) -> std::string
-{
-    std::string result;
-
-    for (const auto letter : text)
-    {
-        if (letter == '"' || letter == '\\')
-        {
-            result += '\\';
-        }
-
-        result += letter;
-    }
-
-    return result;
-}
-
-auto printSystem() -> void
-{
-    const auto system = Life::systemInfo();
-
-    std::println(R"(  "system": {{)");
-    std::println(R"(    "os": "{}",)", escaped(system.os));
-    std::println(R"(    "cpu": "{}",)", escaped(system.cpu));
-    std::println(R"(    "logicalProcessors": {},)", system.logicalProcessors);
-    std::println(R"(    "physicalCores": {},)", system.physicalCores);
-    std::println(R"(    "l1dBytes": {},)", system.l1dBytes);
-    std::println(R"(    "l2Bytes": {},)", system.l2Bytes);
-    std::println(R"(    "l3Bytes": {},)", system.l3Bytes);
-
-    std::string gpus;
-
-    for (const auto& name : Life::GpuEngine::deviceNames())
-    {
-        gpus += std::format(R"({}"{}")", gpus.empty() ? "" : ", ", escaped(name));
-    }
-
-    std::println(R"(    "gpus": [{}])", gpus);
-    std::println("  }},");
-    std::println(R"(  "settings": {{"runs": {}, "secondsPerRun": {}}},)", passCount, secondsPerRun);
 }
 
 auto run() -> void
@@ -195,25 +118,20 @@ auto run() -> void
 
     std::println("{{");
 
-    printSystem();
+    Benchmark::printSystem(passCount, secondsPerRun);
 
     std::println(R"(  "results": [)");
 
     for (auto position = std::size_t{}; position < entries.size(); ++position)
     {
-        auto& entry = entries.at(position);
-
-        std::ranges::sort(entry.speeds);
+        const auto& entry = entries.at(position);
 
         std::println(
-            R"(    {{"engine": "{}", "width": {}, "height": {}, "median": {:.1f}, )"
-            R"("minimum": {:.1f}, "maximum": {:.1f}}}{})",
-            escaped(entry.name),
+            R"(    {{"engine": "{}", "width": {}, "height": {}, {}}}{})",
+            Benchmark::escaped(entry.name),
             entry.width,
             entry.height,
-            entry.speeds.at(entry.speeds.size() / 2),
-            entry.speeds.front(),
-            entry.speeds.back(),
+            Benchmark::formatSpeeds(entry.speeds),
             position + 1 < entries.size() ? "," : ""
         );
     }

@@ -11,6 +11,19 @@
 namespace Life
 {
 
+struct GpuOptions
+{
+    int device = 0;
+
+    int itemsPerGroup = 64;
+
+    int rowsPerItem = 8;
+
+    int generationsPerPass = 32;
+
+    auto operator==(const GpuOptions&) const -> bool = default;
+};
+
 class GpuEngine final : public Engine
 {
 public:
@@ -18,7 +31,10 @@ public:
     [[nodiscard]]
     static auto deviceNames() -> std::vector<std::string>;
 
-    GpuEngine(const Grid& grid, int device);
+    [[nodiscard]]
+    static auto isSupported(const GpuOptions& options) -> bool;
+
+    GpuEngine(const Grid& grid, const GpuOptions& options);
 
     GpuEngine(const GpuEngine&) = delete;
 
@@ -40,6 +56,8 @@ public:
 private:
 
     struct State;
+
+    GpuOptions options_;
 
     std::unique_ptr<State> state_;
 

@@ -98,6 +98,13 @@ def write_site_data(folder):
     machines = {
         path.stem: json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))
     }
+
+    for machine, data in machines.items():
+        path = folder / "optimizations" / f"{machine}.json"
+
+        if path.exists():
+            data["optimizations"] = json.loads(path.read_text())
+
     text = "window.BENCHMARKS = " + json.dumps(machines, indent=2) + ";\n"
     (ROOT / "docs" / "benchmarks.js").write_text(text, newline="\n")
 

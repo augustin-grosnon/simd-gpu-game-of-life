@@ -4,12 +4,14 @@
 #include "Life/Grid.hpp"
 
 #include <CL/cl.h>
+#include <CL/cl_platform.h>
 #include <CL/opencl.hpp>
 #include <algorithm>
 #include <array>
 #include <cstddef>
 #include <format>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -20,13 +22,15 @@ namespace Life
 namespace
 {
 
-constexpr auto itemsPerGroup = 64;
+// * the kernel loads half a block of extra cells on each side of a column.
+constexpr auto mostGenerationsPerPass = Grid::blockWidth / 2;
 
-constexpr auto rowsPerItem = 8;
-
-constexpr auto generationsPerPass = 32;
-
-constexpr auto rowsPerGroup = (itemsPerGroup * rowsPerItem) - (2 * generationsPerPass);
+auto keptRowsPerGroup(
+    const GpuOptions& options
+) -> int
+{
+    return (options.itemsPerGroup * options.rowsPerItem) - (2 * options.generationsPerPass);
+}
 
 auto gpuDevices() -> std::vector<cl::Device>
 {
@@ -99,12 +103,39 @@ auto GpuEngine::deviceNames() -> std::vector<std::string>
     return names;
 }
 
+auto GpuEngine::isSupported(
+    const GpuOptions& options
+) -> bool
+{
+    if (options.itemsPerGroup < 1 || options.rowsPerItem < 1 || options.generationsPerPass < 1 ||
+        options.generationsPerPass > mostGenerationsPerPass || keptRowsPerGroup(options) < 1)
+    {
+        return false;
+    }
+
+    const auto device = gpuDevices().at(static_cast<std::size_t>(options.device));
+
+    const auto items = static_cast<std::size_t>(options.itemsPerGroup);
+
+    const auto sharedBytes = 2 * (items + 2) * sizeof(cl_uint4);
+
+    return items <= device.getInfo<CL_DEVICE_MAX_WORK_GROUP_SIZE>() &&
+           items <= device.getInfo<CL_DEVICE_MAX_WORK_ITEM_SIZES>().front() &&
+           sharedBytes <= device.getInfo<CL_DEVICE_LOCAL_MEM_SIZE>();
+}
+
 GpuEngine::GpuEngine(
-    const Grid& grid, int device
+    const Grid& grid, const GpuOptions& options
 )
-    : state_(std::make_unique<State>(gpuDevices().at(static_cast<std::size_t>(device))))
+    : options_(options)
+    , state_(std::make_unique<State>(gpuDevices().at(static_cast<std::size_t>(options.device))))
     , grid_(grid)
 {
+    if (!isSupported(options))
+    {
+        throw std::invalid_argument("This GPU does not support the requested options");
+    }
+
     load(grid);
 }
 
@@ -124,18 +155,18 @@ auto GpuEngine::load(
 
     const cl::Program program(context, stepSource);
 
-    const auto options = std::format(
+    const auto definitions = std::format(
         "-DSTRIDE={} -DPADDING={} -DCOLUMNS={} -DHEIGHT={} -DITEMS={} -DROWS={} -DGENERATIONS={}",
         grid.stride(),
         Grid::padding,
         grid.blocksPerRow(),
         grid.height(),
-        itemsPerGroup,
-        rowsPerItem,
-        generationsPerPass
+        options_.itemsPerGroup,
+        options_.rowsPerItem,
+        options_.generationsPerPass
     );
 
-    program.build(options.c_str());
+    program.build(definitions.c_str());
 
     const auto storage = grid.storage();
 
@@ -164,6 +195,12 @@ auto GpuEngine::advance(
     constexpr auto longestQueue = 32;
 
     auto& [context, queue, buffers, kernels, current, isGridStale] = *state_;
+
+    const auto itemsPerGroup = options_.itemsPerGroup;
+
+    const auto generationsPerPass = options_.generationsPerPass;
+
+    const auto rowsPerGroup = keptRowsPerGroup(options_);
 
     const auto groups = (grid_.height() + rowsPerGroup - 1) / rowsPerGroup;
 

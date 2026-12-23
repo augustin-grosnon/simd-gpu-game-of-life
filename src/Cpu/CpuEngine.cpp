@@ -1,6 +1,8 @@
 #include "Life/CpuEngine.hpp"
 
+#include "Cpu/ByteGrid.hpp"
 #include "Cpu/StepRows.hpp"
+#include "Life/CpuKernel.hpp"
 #include "Life/Grid.hpp"
 #include "Life/System.hpp"
 
@@ -11,142 +13,74 @@
 #include <thread>
 #include <vector>
 
-#ifdef __x86_64__
-#include <cpuid.h>
-#endif
-
 namespace Life
 {
 
 namespace
 {
 
-using StepRows = auto (*)(const Rows&) -> void;
-
-constexpr auto mostGenerationsPerPass = 32;
-
-constexpr auto rowsPerTile = 16;
-
-auto stepRowsFor(
-    Simd simd
-) -> StepRows
+auto usesBytes(
+    CpuKernel kernel
+) -> bool
 {
-#ifdef __x86_64__
-    switch (simd)
-    {
-    case Simd::Avx512:
-        return stepRowsAvx512;
+    return kernel <= CpuKernel::BytesAvx512;
+}
 
-    case Simd::Avx2:
-        return stepRowsAvx2;
-
-    case Simd::None:
-        break;
-    }
-#else
-    static_cast<void>(simd);
-#endif
-
-    return stepRows64;
+auto stored(
+    const Grid& grid, CpuKernel kernel
+) -> Grid
+{
+    return usesBytes(kernel) ? toBytes(grid) : grid;
 }
 
 } // namespace
 
-auto isSupported(
-    Simd simd
-) -> bool
-{
-#ifdef __x86_64__
-    if (simd == Simd::None)
-    {
-        return true;
-    }
-
-    unsigned eax = 0;
-    unsigned ebx = 0;
-    unsigned ecx = 0;
-    unsigned edx = 0;
-
-    if (__get_cpuid_max(0, nullptr) < 7)
-    {
-        return false;
-    }
-
-    __get_cpuid(1, &eax, &ebx, &ecx, &edx);
-
-    constexpr unsigned osxsave = 1U << 27;
-    constexpr unsigned avx = 1U << 28;
-
-    if ((ecx & osxsave) == 0 || (ecx & avx) == 0)
-    {
-        return false;
-    }
-
-    // NOLINTBEGIN(misc-const-correctness)
-    unsigned xcrLow = 0;
-    unsigned xcrHigh = 0;
-    __asm__ volatile("xgetbv" : "=a"(xcrLow), "=d"(xcrHigh) : "c"(0));
-    // NOLINTEND(misc-const-correctness)
-
-    constexpr unsigned avxState = 0x6;
-    constexpr unsigned avx512State = 0xE6;
-
-    __get_cpuid_count(7, 0, &eax, &ebx, &ecx, &edx);
-
-    switch (simd)
-    {
-    case Simd::Avx512:
-        return (xcrLow & avx512State) == avx512State && (ebx & (1U << 16)) != 0 &&
-               (ecx & (1U << 6)) != 0;
-
-    case Simd::Avx2:
-        return (xcrLow & avxState) == avxState && (ebx & (1U << 5)) != 0;
-
-    case Simd::None:
-        break;
-    }
-#endif
-
-    return simd == Simd::None;
-}
-
 CpuEngine::CpuEngine(
-    const Grid& grid, Simd simd, int threadCount
+    const Grid& grid, const CpuOptions& options
 )
-    : grids_{grid, grid}
-    , simd_(simd)
-    , threadCount_(std::clamp(threadCount, 1, grid.height()))
+    : options_(options)
     , cores_(physicalCores())
 {
-    if (!isSupported(simd))
+    if (!isSupported(options.kernel))
     {
         throw std::invalid_argument("This CPU does not support the requested instructions");
     }
+
+    if (options.threadCount < 1 || options.generationsPerPass < 1 || options.rowsPerTile < 1)
+    {
+        throw std::invalid_argument("The CPU engine options must be positive");
+    }
+
+    load(grid);
 }
 
 auto CpuEngine::load(
     const Grid& grid
 ) -> void
 {
-    grids_ = {grid, grid};
+    const auto start = stored(grid, options_.kernel);
+
+    grids_ = {start, start};
 
     current_ = 0;
-
-    threadCount_ = std::min(threadCount_, grid.height());
 }
 
 auto CpuEngine::advance(
     int generations
 ) -> void
 {
-    const auto stepRows = stepRowsFor(simd_);
+    const auto stepRows = stepRowsFor(options_.kernel);
 
     const auto height = grids_.front().height();
 
-    const auto generationsPerPass =
-        std::clamp(height / threadCount_ / 2, 1, mostGenerationsPerPass);
+    const auto threadCount = std::min(options_.threadCount, height);
 
-    std::barrier phaseDone(threadCount_);
+    const auto rowsPerTile = options_.rowsPerTile;
+
+    const auto generationsPerPass =
+        std::clamp(height / threadCount / 2, 1, options_.generationsPerPass);
+
+    std::barrier phaseDone(threadCount);
 
     const auto step = [&](int generation, int first, int last) -> void {
         if (first >= last)
@@ -168,15 +102,18 @@ auto CpuEngine::advance(
     };
 
     const auto run = [&](int thread) -> void {
-        pinCurrentThread(cores_.at(static_cast<std::size_t>(thread) % cores_.size()));
+        if (options_.isPinned)
+        {
+            pinCurrentThread(cores_.at(static_cast<std::size_t>(thread) % cores_.size()));
+        }
 
-        const auto first = height * thread / threadCount_;
+        const auto first = height * thread / threadCount;
 
-        const auto last = height * (thread + 1) / threadCount_;
+        const auto last = height * (thread + 1) / threadCount;
 
         const auto hasBandAbove = thread > 0;
 
-        const auto hasBandBelow = thread < threadCount_ - 1;
+        const auto hasBandBelow = thread < threadCount - 1;
 
         for (auto start = 0; start < generations; start += generationsPerPass)
         {
@@ -213,9 +150,9 @@ auto CpuEngine::advance(
     {
         std::vector<std::jthread> threads;
 
-        threads.reserve(static_cast<std::size_t>(threadCount_));
+        threads.reserve(static_cast<std::size_t>(threadCount));
 
-        for (auto thread = 0; thread < threadCount_; ++thread)
+        for (auto thread = 0; thread < threadCount; ++thread)
         {
             threads.emplace_back(run, thread);
         }
@@ -226,7 +163,9 @@ auto CpuEngine::advance(
 
 auto CpuEngine::grid() -> const Grid&
 {
-    return grids_.at(current_);
+    const auto& current = grids_.at(current_);
+
+    return usesBytes(options_.kernel) ? converted_.emplace(toBits(current)) : current;
 }
 
 } // namespace Life

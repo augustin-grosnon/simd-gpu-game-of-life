@@ -13,7 +13,7 @@
 namespace Life
 {
 
-template <int Blocks> struct Kernel
+template <int Blocks, bool UsesTernaryLogic = false, bool UsesFunnelShift = false> struct Kernel
 {
     using Lane [[gnu::vector_size(Blocks * sizeof(Block))]] = Block;
 
@@ -52,7 +52,7 @@ private:
     ) -> Lane
     {
 #ifdef __AVX512F__
-        if constexpr (Blocks == 8)
+        if constexpr (UsesTernaryLogic)
         {
             return nextLaneTernary(current, stride);
         }
@@ -160,7 +160,7 @@ private:
     ) -> Lane
     {
 #ifdef __AVX512VBMI2__
-        if constexpr (Blocks == 8)
+        if constexpr (UsesFunnelShift)
         {
             return reinterpret_cast<Lane>(_mm512_shldi_epi64(
                 _mm512_loadu_si512(position), _mm512_loadu_si512(position - 1), 1
@@ -176,7 +176,7 @@ private:
     ) -> Lane
     {
 #ifdef __AVX512VBMI2__
-        if constexpr (Blocks == 8)
+        if constexpr (UsesFunnelShift)
         {
             return reinterpret_cast<Lane>(_mm512_shrdi_epi64(
                 _mm512_loadu_si512(position), _mm512_loadu_si512(position + 1), 1

@@ -63,8 +63,11 @@ add_library(
     src/Pattern.cpp
     src/System.cpp
 
+    src/Cpu/ByteGrid.cpp
     src/Cpu/CpuEngine.cpp
+    src/Cpu/CpuKernel.cpp
     src/Cpu/StepRows64.cpp
+    src/Cpu/StepRowsBytes.cpp
 
     src/Gpu/GpuEngine.cpp
 )
@@ -97,6 +100,7 @@ target_link_libraries(
 
 set_source_files_properties(
     src/Cpu/StepRows64.cpp
+    src/Cpu/StepRowsBytes.cpp
     PROPERTIES
         COMPILE_OPTIONS "-fno-tree-vectorize"
 )
@@ -118,17 +122,30 @@ if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
     set_source_files_properties(
         src/Cpu/StepRowsAvx512.cpp
         PROPERTIES
-            COMPILE_OPTIONS "-mavx512f;-mavx512vbmi2"
+            COMPILE_OPTIONS "-mavx512f;-mavx512bw;-mavx512vbmi2"
     )
 endif()
 
 add_executable(
     benchmark
-    benchmarks/main.cpp
+    benchmarks/Engines.cpp
+    benchmarks/Measure.cpp
 )
 
 target_link_libraries(
     benchmark
+    PRIVATE
+        Life
+)
+
+add_executable(
+    benchmark-optimizations
+    benchmarks/Measure.cpp
+    benchmarks/Optimizations.cpp
+)
+
+target_link_libraries(
+    benchmark-optimizations
     PRIVATE
         Life
 )

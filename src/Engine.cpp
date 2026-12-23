@@ -1,6 +1,7 @@
 #include "Life/Engine.hpp"
 
 #include "Life/CpuEngine.hpp"
+#include "Life/CpuKernel.hpp"
 #include "Life/GpuEngine.hpp"
 #include "Life/Grid.hpp"
 #include "Life/System.hpp"
@@ -18,17 +19,19 @@ auto availableEngines() -> std::vector<EngineOption>
 
     const auto threadCount = static_cast<int>(physicalCores().size());
 
-    for (const auto& [name, simd] :
-         {std::pair{"CPU AVX-512", Simd::Avx512},
-          std::pair{"CPU AVX2", Simd::Avx2},
-          std::pair{"CPU 64-bit", Simd::None}})
+    for (const auto& [name, kernel] :
+         {std::pair{"CPU AVX-512", CpuKernel::BitsAvx512},
+          std::pair{"CPU AVX2", CpuKernel::BitsAvx2},
+          std::pair{"CPU 64-bit", CpuKernel::Bits64}})
     {
-        if (isSupported(simd))
+        if (isSupported(kernel))
         {
             options.push_back(
                 {.name = name,
-                 .create = [simd, threadCount](const Grid& grid) -> std::unique_ptr<Engine> {
-                     return std::make_unique<CpuEngine>(grid, simd, threadCount);
+                 .create = [kernel, threadCount](const Grid& grid) -> std::unique_ptr<Engine> {
+                     return std::make_unique<CpuEngine>(
+                         grid, CpuOptions{.kernel = kernel, .threadCount = threadCount}
+                     );
                  }}
             );
         }
@@ -41,7 +44,7 @@ auto availableEngines() -> std::vector<EngineOption>
         options.push_back(
             {.name = "GPU " + name,
              .create = [device](const Grid& grid) -> std::unique_ptr<Engine> {
-                 return std::make_unique<GpuEngine>(grid, device);
+                 return std::make_unique<GpuEngine>(grid, GpuOptions{.device = device});
              }}
         );
 

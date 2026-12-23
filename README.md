@@ -27,6 +27,9 @@ The [walkthrough page](https://augustin-grosnon.github.io/simd-gpu-game-of-life/
 ![Cells per second by grid size](benchmarks/results/laptop.svg)
 <!-- end laptop -->
 
+<!-- laptop optimizations -->
+<!-- end laptop optimizations -->
+
 ### Desktop
 
 <!-- desktop -->
@@ -45,6 +48,9 @@ AMD Ryzen 7 7700X 8-Core Processor and NVIDIA GeForce RTX 5080, median generatio
 
 ![Cells per second by grid size](benchmarks/results/desktop.svg)
 <!-- end desktop -->
+
+<!-- desktop optimizations -->
+<!-- end desktop optimizations -->
 
 Each number is the median of 7 runs of about 2 seconds. The runs of all engines and sizes are shuffled over the whole benchmark, so a slow moment of the machine does not hit a single result. Each engine warms up before every run, and only the generations are timed, including the wait for the GPU to finish. Creating the engine and copying the grid to the GPU are left out.
 
@@ -73,10 +79,11 @@ Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensio
 | `./scripts/run.sh [--engine gpu] [--size 4096] [pattern.rle]` | Builds and runs the viewer |
 | `./scripts/test.sh` | Builds and runs the tests |
 | `./scripts/benchmark.sh <machine>` or `python scripts/benchmark.py <machine>` | Runs the benchmark, saves the results as JSON and updates this page and the walkthrough page |
+| `./scripts/optimizations.sh <machine>` or `python scripts/optimizations.py <machine>` | Measures the impact of each optimization, saves the results as JSON and updates this page and the walkthrough page. `--report` skips the measurement and uses the saved results |
 | `./scripts/fix.sh` | Fixes lint findings and formatting |
 | `./scripts/check.sh` | Checks formatting and lint, then runs the tests |
 
-`benchmark.py` works on Linux and Windows, takes about 10 minutes and needs matplotlib. The JSON file also holds the processor, core count and cache sizes. Plug in laptops and close other programs first. `fix.sh` and `check.sh` need clang-format and clang-tidy 22.
+`benchmark.py` and `optimizations.py` work on Linux and Windows and need matplotlib. The first takes about 10 minutes and the second about 2. The JSON files also hold the processor, core count and cache sizes. Plug in laptops and close other programs first. `fix.sh` and `check.sh` need clang-format and clang-tidy 22.
 
 The viewer starts with a random grid of 1024x1024 cells, or with a pattern in the [RLE format](https://conwaylife.com/wiki/Run_Length_Encoded) such as those in [patterns](patterns). `--size` takes a multiple of 512, and `--engine` a part of an engine name, such as `avx2` or `gpu`.
 
@@ -94,7 +101,7 @@ The viewer starts with a random grid of 1024x1024 cells, or with a pattern in th
 
 ## Tests
 
-Every engine is compared with a simple cell-by-cell version on random grids of several sizes, after 1, 7 and 40 generations while the grids are still busy, and with a glider crossing block boundaries. The tests run with the address and undefined behavior sanitizers.
+Every engine and every variant measured by `optimizations.py` is compared with a simple cell-by-cell version on random grids of several sizes, after 1, 7 and 40 generations while the grids are still busy, and with a glider crossing block boundaries. The tests run with the address and undefined behavior sanitizers.
 
 ## Credits
 
