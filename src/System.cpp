@@ -178,7 +178,7 @@ auto physicalCores() -> std::vector<Core>
         return {Core{}};
     }
 
-    const auto fastestClass = std::ranges::max(classes);
+    const auto fastestClass = (std::ranges::max)(classes);
 
     for (auto position = std::size_t{}; position < cores.size(); ++position)
     {
