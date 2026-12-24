@@ -92,6 +92,20 @@ nav.rail .brand i.on {
     background: var(--ink);
 }
 
+nav.rail .links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+nav.rail .device {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--dim);
+}
+
 nav.rail a {
     display: flex;
     align-items: center;
@@ -214,6 +228,25 @@ button {
     cursor: pointer;
 }
 
+select {
+    font: inherit;
+    font-size: 14px;
+    -webkit-appearance: none;
+    appearance: none;
+    max-width: 100%;
+    padding: 3px 30px 3px 10px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1L5 5L9 1' fill='none' stroke='%230a0a0a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+    color: var(--ink);
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+select:hover {
+    background-color: var(--paper-deep);
+}
+
 button:hover {
     background: rgba(0, 0, 0, 0.09);
 }
@@ -231,10 +264,11 @@ button[aria-pressed="true"] {
 .seg {
     display: inline-flex;
     flex-wrap: wrap;
+    padding: 1px 0 0 1px;
 }
 
-.seg button + button {
-    margin-left: -1px;
+.seg button {
+    margin: -1px 0 0 -1px;
 }
 
 .slider {
@@ -822,21 +856,43 @@ footer {
 }
 
 @media (max-width: 960px) {
+    html {
+        scroll-padding-top: 64px;
+    }
+
     .shell {
-        grid-template-columns: minmax(0, 1fr);
+        display: block;
         padding: 0 18px;
-        gap: 0;
     }
 
     nav.rail {
         height: auto;
         flex-direction: row;
-        overflow-x: auto;
-        padding: 12px 0;
-        gap: 14px;
+        align-items: center;
+        margin: 0 -18px;
+        padding: 8px 18px;
+        gap: 16px;
         background: var(--paper);
         z-index: 5;
         border-bottom: 1px solid var(--line);
+    }
+
+    nav.rail .device {
+        flex: none;
+        max-width: 50%;
+        margin: 0;
+    }
+
+    nav.rail .device span {
+        display: none;
+    }
+
+    nav.rail .links {
+        flex-direction: row;
+        gap: 14px;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
     }
 
     nav.rail .brand {
@@ -1080,22 +1136,6 @@ footer {
     .code {
         font-size: 11px;
     }
-
-    #r-size,
-    #cmp-size-seg {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    #r-size button:nth-child(n + 5),
-    #cmp-size-seg button:nth-child(n + 5) {
-        margin-top: -1px;
-    }
-
-    #r-size button:nth-child(4n + 1),
-    #cmp-size-seg button:nth-child(4n + 1) {
-        margin-left: 0;
-    }
 }
 
 [hidden] {
@@ -1141,12 +1181,17 @@ footer {
     grid-template-columns: 220px minmax(0, 1fr) 150px;
 }
 
+.bars.devices {
+    grid-template-columns: 240px minmax(0, 1fr) 150px;
+}
+
 @media (max-width: 960px) {
     .impact-sizes {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .bars.steps {
+    .bars.steps,
+    .bars.devices {
         grid-template-columns: 128px minmax(0, 1fr) 104px;
     }
 }

@@ -1,171 +1,244 @@
 #!/usr/bin/env python3
 
+import argparse
 import json
 import re
 import sys
 from pathlib import Path
 
-import matplotlib
+from charts import draw_settings, draw_speeds, draw_steps
+from devices import ROOT, clean_name, load_devices, store
+from studies import size_name, spread
 
-matplotlib.use("svg")
+ENGINES = ("CPU AVX-512", "GPU", "CPU AVX2", "CPU 64-bit", "CPU 64-bit, 1 thread")
 
-import matplotlib.pyplot as plt
-
-ROOT = Path(__file__).resolve().parents[1]
-
-COLORS = {
-    "CPU AVX-512": "#257de0",
-    "GPU": "#f47230",
-    "CPU AVX2": "#00b894",
-    "CPU 64-bit": "#f2a600",
-    "CPU 64-bit, 1 thread": "#ee7fac",
-}
+COMPARED_SIZE = (16384, 16384)
 
 
-def read_results(path):
-    data = json.loads(path.read_text())
+def fastest_gpu(data):
+    rows = [row for row in data["results"] if row["engine"].startswith("GPU ")]
+    fastest = max(rows, key=lambda row: row["median"] * row["width"] * row["height"], default=None)
+
+    return fastest and fastest["engine"]
+
+
+def speeds_by_engine(data):
+    gpu = fastest_gpu(data)
     results = {}
-    spreads = []
 
     for row in data["results"]:
-        size = (row["width"], row["height"])
-        results.setdefault(row["engine"], {})[size] = row["median"]
+        engine = "GPU" if row["engine"] == gpu else row["engine"]
+        results.setdefault(engine, {})[row["width"], row["height"]] = row["median"]
 
-        for limit in ("minimum", "maximum"):
-            spreads.append(abs(row[limit] / row["median"] - 1))
-
-    gpus = [engine for engine in results if engine.startswith("GPU ")]
-    fastest = max(gpus, key=lambda engine: list(results[engine].values())[-1], default=None)
-
-    if fastest:
-        results["GPU"] = results[fastest]
-
-    ordered = {engine: results[engine] for engine in COLORS if engine in results}
-
-    return ordered, fastest, max(spreads), data["system"]
+    return {engine: results[engine] for engine in ENGINES if engine in results}
 
 
-def clean_name(name):
-    return name.replace("(R)", "").replace("(TM)", "")
+def gpu_name(device):
+    if device.benchmark and (gpu := fastest_gpu(device.benchmark)):
+        return clean_name(gpu.removeprefix("GPU "))
+
+    if device.optimizations and "gpu" in device.optimizations:
+        return clean_name(device.optimizations["gpu"])
+
+    return None
 
 
-def size_name(size):
-    return f"{size[0]}x{size[1]}"
+def cores_text(system):
+    efficiency = system.get("efficiencyCores", 0)
+    cores = system["physicalCores"]
+
+    if efficiency:
+        return f"{cores - efficiency} performance and {efficiency} efficiency"
+
+    return str(cores)
 
 
-def draw_chart(results, path):
-    plt.rcParams.update({"font.size": 11, "svg.hashsalt": "game-of-life"})
+def table(header, rows, text_columns=1):
+    numbers = len(header) - text_columns
+    lines = [header, ["---"] * text_columns + ["---:"] * numbers, *rows]
 
-    figure, axes = plt.subplots(figsize=(9, 4.8))
-
-    for engine, speeds in results.items():
-        axes.plot(
-            [size_name(size).replace("x", "\nx") for size in speeds],
-            [speed * width * height / 1e9 for (width, height), speed in speeds.items()],
-            color=COLORS[engine],
-            label=engine,
-            linewidth=2,
-            marker="o",
-            markersize=8,
-            markeredgecolor="white",
-            markeredgewidth=2,
-        )
-
-    axes.set_yscale("log")
-    axes.yaxis.set_major_locator(matplotlib.ticker.LogLocator(subs=(1, 2, 5)))
-    axes.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda value, _: f"{value:g}"))
-    axes.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    axes.set_title("Billion cells per second", loc="left", color="#191919", pad=34)
-    axes.legend(
-        loc="lower left",
-        bbox_to_anchor=(-0.01, 1.0),
-        ncols=len(results),
-        frameon=False,
-        fontsize=10,
-        columnspacing=1.2,
-        handlelength=2.2,
-    )
-    axes.grid(axis="y", color="#e7e7e7", linewidth=1)
-    axes.set_axisbelow(True)
-    axes.tick_params(which="both", length=0, colors="#666666")
-    axes.spines[["top", "right", "left"]].set_visible(False)
-    axes.spines["bottom"].set_color("#c2c2c2")
-
-    figure.savefig(path, bbox_inches="tight", facecolor="white", metadata={"Date": None})
+    return "\n".join(f"| {' | '.join(line)} |" for line in lines)
 
 
-def write_site_data(folder):
-    machines = {
-        path.stem: json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))
-    }
+def speed_text(speed):
+    if speed is None:
+        return "-"
 
-    for machine, data in machines.items():
-        path = folder / "optimizations" / f"{machine}.json"
+    return f"{speed:,.1f}" if speed < 10 else f"{speed:,.0f}"
 
-        if path.exists():
-            data["optimizations"] = json.loads(path.read_text())
 
-    text = "window.BENCHMARKS = " + json.dumps(machines, indent=2) + ";\n"
+def device_link(device):
+    return f"[{device.name}]({device.folder.relative_to(ROOT).as_posix()})"
+
+
+def cpu_table(devices):
+    measured = [(device, speeds_by_engine(device.benchmark)) for device in devices]
+    engines = [
+        engine
+        for engine in ENGINES
+        if engine != "GPU" and any(engine in speeds for _, speeds in measured)
+    ]
+    rows = [
+        [
+            device_link(device),
+            cores_text(device.system),
+            *(speed_text(speeds.get(engine, {}).get(COMPARED_SIZE)) for engine in engines),
+        ]
+        for device, speeds in measured
+    ]
+    names = [engine.removeprefix("CPU ") for engine in engines]
+
+    return table(["CPU", "Cores", *names], rows, text_columns=2)
+
+
+def gpu_table(devices):
+    measured = [
+        (row["median"], clean_name(row["engine"].removeprefix("GPU ")), device_link(device))
+        for device in devices
+        for row in device.benchmark["results"]
+        if row["engine"].startswith("GPU ") and (row["width"], row["height"]) == COMPARED_SIZE
+    ]
+    rows = [
+        [name, device, speed_text(speed)] for speed, name, device in sorted(measured, reverse=True)
+    ]
+
+    return rows and table(["GPU", "Device", "Speed"], rows, text_columns=2)
+
+
+def comparison(devices):
+    measured = [device for device in devices if device.benchmark]
+    others = [device for device in devices if not device.benchmark]
+    parts = []
+
+    if measured:
+        parts += [
+            f"Median generations per second on a {size_name(COMPARED_SIZE)} grid. "
+            "Each device is named after its CPU and links to its results for every grid size.",
+            cpu_table(measured),
+            gpu_table(measured),
+        ]
+
+    if others:
+        parts += [
+            "Only the optimizations were measured on these devices:",
+            "\n".join(f"- {device_link(device)}" for device in others),
+        ]
+
+    return "\n\n".join(filter(None, parts))
+
+
+def device_page(device):
+    system = device.system
+    gpu = gpu_name(device)
+    parts = [
+        f"# {device.name}",
+        "\n".join(
+            [
+                f"- CPU: {system['cpu']}",
+                f"- Cores: {cores_text(system)}",
+                *([f"- GPU: {gpu}"] if gpu else []),
+                f"- System: {system['os']}",
+            ]
+        ),
+    ]
+
+    if device.benchmark:
+        results = speeds_by_engine(device.benchmark)
+        sizes = sorted({size for speeds in results.values() for size in speeds})
+        rows = [
+            [size_name(size), *(speed_text(speeds.get(size)) for speeds in results.values())]
+            for size in sizes
+        ]
+
+        parts += [
+            "## Speed by grid size",
+            f"Median generations per second of {device.benchmark['settings']['runs']} runs. "
+            f"Every run was within {spread(device.benchmark):.0%} of its median.",
+            table(["Grid", *results], rows),
+            "![Cells per second by grid size](speeds.svg)",
+        ]
+
+    if device.optimizations:
+        parts += [
+            "## Impact of each optimization",
+            "Each row adds one CPU optimization to the rows above it.",
+            "![Speed after each optimization](steps.svg)",
+            "The next charts change one setting at a time. "
+            "100% is the speed of the program, and the setting it uses is in bold.",
+            "![Speed with each setting](settings.svg)",
+            f"Each value is the fastest of {device.optimizations['settings']['runs']} runs.",
+        ]
+
+    return "\n\n".join(parts) + "\n"
+
+
+def write_device(device):
+    if device.benchmark:
+        draw_speeds(speeds_by_engine(device.benchmark), device.folder / "speeds.svg")
+
+    if device.optimizations:
+        draw_steps(device.optimizations, device.folder / "steps.svg")
+        draw_settings(device.optimizations, device.folder / "settings.svg")
+
+    (device.folder / "README.md").write_text(device_page(device), newline="\n")
+
+
+def write_site_data(devices):
+    data = [
+        {
+            "id": device.folder.name,
+            "name": device.name,
+            "system": device.system,
+            "benchmark": device.benchmark
+            and {key: device.benchmark[key] for key in ("settings", "results")},
+            "optimizations": device.optimizations
+            and {key: device.optimizations[key] for key in ("settings", "studies")},
+        }
+        for device in devices
+    ]
+
+    text = "window.DEVICES = " + json.dumps(data, indent=2) + ";\n"
     (ROOT / "docs" / "benchmarks.js").write_text(text, newline="\n")
 
 
-def format_table(results):
-    sizes = list(next(iter(results.values())))
-    lines = [
-        "| Grid | " + " | ".join(results) + " |",
-        "| --- |" + " ---: |" * len(results),
-    ]
-
-    for size in sizes:
-        speeds = (f"{speeds[size]:,.0f}" for speeds in results.values())
-        lines.append(f"| {size_name(size)} | " + " | ".join(speeds) + " |")
-
-    return "\n".join(lines)
-
-
-def update_readme(machine, content):
+def update_readme(content):
     path = ROOT / "README.md"
-    start, end = f"<!-- {machine} -->", f"<!-- end {machine} -->"
+    start, end = "<!-- results -->", "<!-- end results -->"
     text, count = re.subn(
         f"{start}.*?{end}", lambda _: f"{start}\n{content}\n{end}", path.read_text(), flags=re.S
     )
 
     if count != 1:
-        sys.exit(f"README.md has no section for '{machine}'")
+        sys.exit("README.md has no results section")
 
     path.write_text(text, newline="\n")
 
 
+def write_report():
+    devices = load_devices()
+
+    for device in devices:
+        write_device(device)
+
+    write_site_data(devices)
+    update_readme(comparison(devices))
+
+
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("Usage: report.py <machine>")
-
-    machine = sys.argv[1]
-    folder = ROOT / "benchmarks" / "results"
-    results, gpu, spread, system = read_results(folder / f"{machine}.json")
-
-    if spread > 0.1:
-        print(
-            f"Unstable results: a run was {spread:.0%} away from its median, run it again",
-            file=sys.stderr,
-        )
-
-    draw_chart(results, folder / f"{machine}.svg")
-
-    hardware = system["cpu"]
-
-    if gpu:
-        hardware += " and " + clean_name(gpu.removeprefix("GPU "))
-
-    write_site_data(folder)
-
-    update_readme(
-        machine,
-        f"{hardware}, median generations per second. "
-        f"Every run was within {spread:.0%} of its median.\n\n"
-        f"{format_table(results)}\n\n"
-        f"![Cells per second by grid size](benchmarks/results/{machine}.svg)",
+    parser = argparse.ArgumentParser(
+        description="Rebuild the charts, the tables and the page data from the saved results."
     )
+    parser.add_argument(
+        "files", nargs="*", type=Path, help="results measured on another device, to add first"
+    )
+
+    for path in parser.parse_args().files:
+        try:
+            print(f"Saved {store(json.loads(path.read_text())).relative_to(ROOT)}")
+        except ValueError as error:
+            sys.exit(f"{path}: {error}")
+
+    write_report()
 
 
 if __name__ == "__main__":

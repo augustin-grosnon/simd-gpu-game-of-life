@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 
+import argparse
 import ctypes
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from devices import KINDS, ROOT, store
+from studies import print_studies, slowdown, spread
+
+TARGETS = {"benchmark": "benchmark", "optimizations": "benchmark-optimizations"}
 
 IS_WINDOWS = sys.platform == "win32"
 
@@ -54,20 +58,33 @@ def measure(target):
     return json.loads(output.stdout)
 
 
-def save(data, path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", newline="\n")
-
-
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("Usage: benchmark.py <machine>, with a machine listed in README.md such as laptop")
+    parser = argparse.ArgumentParser(
+        description="Measure this device, save the results and update the README and the page."
+    )
+    parser.add_argument(
+        "kinds",
+        nargs="*",
+        metavar="benchmark | optimizations",
+        help="what to measure, both by default",
+    )
+    kinds = parser.parse_args().kinds or KINDS
 
-    machine = sys.argv[1]
+    if unknown := set(kinds) - set(KINDS):
+        parser.error(f"unknown measurement: {', '.join(sorted(unknown))}")
 
-    save(measure("benchmark"), ROOT / "benchmarks" / "results" / f"{machine}.json")
+    for kind in kinds:
+        data = measure(TARGETS[kind])
 
-    run(sys.executable, "scripts/report.py", machine)
+        print(f"Saved {store(data).relative_to(ROOT)}")
+
+        if kind == "optimizations":
+            print_studies(data)
+
+        if (spread(data) if kind == "benchmark" else slowdown(data)) > 0.1:
+            print("Unstable results: close other programs and run it again", file=sys.stderr)
+
+    run(sys.executable, "scripts/report.py")
 
 
 if __name__ == "__main__":
