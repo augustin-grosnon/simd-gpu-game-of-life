@@ -198,8 +198,7 @@ def report(data, machine):
         "The next charts change one setting at a time. "
         "100% is the speed of the program, and the setting it uses is in bold.\n\n"
         f"![Speed with each setting]({link}-settings.svg)\n\n"
-        f"Each value is the fastest of {data['settings']['runs']} short runs, "
-        "because other programs only slow a run down.",
+        f"Each value is the fastest of {data['settings']['runs']} runs.",
     )
 
 

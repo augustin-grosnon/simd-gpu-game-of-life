@@ -264,7 +264,7 @@
     </div>
     <div class="fig">
         <h3>Speed with pinned threads</h3>
-        <p class="note" style="margin:0 0 12px">A thread that moves to another core no longer has its rows in the cache. Two threads can also end up on the same core.</p>
+        <p class="note" style="margin:0 0 12px">A thread that moves to another core no longer has its rows in the cache. Two threads can also end up on the same core. The fastest runs, shown below, are the ones where this rarely happens, so the two speeds are close. Pinning mainly avoids slow runs.</p>
         <div class="impact" data-study="CPU/Pinned threads" data-text="with pinned threads" data-labels="Not pinned|Pinned"></div>
     </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
@@ -300,7 +300,7 @@
     </div>
     <div class="fig">
         <h3>Speed by rows per tile</h3>
-        <p class="note" style="margin:0 0 12px">Small tiles add overhead. Tiles that are too large no longer fit in the cache of a core.</p>
+        <p class="note" style="margin:0 0 12px">Small tiles cost more to start, which shows on small grids. On large grids, a small tile can be slightly faster because its rows fit in a faster cache. Tiles that are too large no longer fit in the cache of a core. 16 rows is a compromise between grid sizes.</p>
         <div class="impact" data-study="CPU/Rows per tile" data-text="with tiles of {to} rows than with {from}"></div>
     </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>

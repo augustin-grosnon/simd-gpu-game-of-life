@@ -36,7 +36,7 @@ The next charts change one setting at a time. 100% is the speed of the program, 
 
 ![Speed with each setting](benchmarks/results/optimizations/laptop-settings.svg)
 
-Each value is the fastest of 7 short runs, because other programs only slow a run down.
+Each value is the fastest of 15 runs.
 <!-- end laptop optimizations -->
 
 ### Desktop
