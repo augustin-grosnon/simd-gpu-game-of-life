@@ -68,6 +68,11 @@ def load_devices():
         names[path] = short_cpu(systems[path]["cpu"])
 
     totals = Counter(names.values())
+    names = {
+        path: f"{name} ({systems[path]['os']})" if totals[name] > 1 else name
+        for path, name in names.items()
+    }
+    totals = Counter(names.values())
     seen = Counter()
     devices = []
 
@@ -76,7 +81,7 @@ def load_devices():
 
         if totals[name] > 1:
             seen[name] += 1
-            name = f"{name} ({seen[name]})"
+            name = f"{name.removesuffix(')')}, {seen[name]})"
 
         devices.append(
             Device(path, name, systems[path], files.get("benchmark"), files.get("optimizations"))
