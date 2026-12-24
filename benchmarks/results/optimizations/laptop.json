@@ -12,8 +12,8 @@
     ]
   },
   "settings": {
-    "runs": 7,
-    "secondsPerRun": 0.2
+    "runs": 15,
+    "secondsPerRun": 0.05
   },
   "gpu": "Intel(R) Iris(R) Xe Graphics",
   "compiler": "16.2.1 20261029 (Red Hat 16.2.1-3)",
@@ -30,16 +30,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 184.829,
-              "minimum": 83.014,
-              "maximum": 187.566
+              "median": 264.967,
+              "minimum": 225.312,
+              "maximum": 299.786
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 0.526,
-              "minimum": 0.459,
-              "maximum": 0.532
+              "median": 0.633,
+              "minimum": 0.613,
+              "maximum": 0.652
             }
           ]
         },
@@ -50,16 +50,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 477.522,
-              "minimum": 462.204,
-              "maximum": 488.156
+              "median": 689.322,
+              "minimum": 661.476,
+              "maximum": 720.89
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1.7,
-              "minimum": 1.453,
-              "maximum": 1.782
+              "median": 2.549,
+              "minimum": 2.488,
+              "maximum": 2.63
             }
           ]
         },
@@ -70,16 +70,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 9013.178,
-              "minimum": 8374.086,
-              "maximum": 9109.456
+              "median": 13245.568,
+              "minimum": 12474.081,
+              "maximum": 13627.157
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 34.965,
-              "minimum": 24.962,
-              "maximum": 35.183
+              "median": 50.726,
+              "minimum": 48.709,
+              "maximum": 52.397
             }
           ]
         },
@@ -90,16 +90,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 33093.145,
-              "minimum": 30148.261,
-              "maximum": 33207.634
+              "median": 46433.16,
+              "minimum": 45383.981,
+              "maximum": 48972.699
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 128.463,
-              "minimum": 67.92,
-              "maximum": 145.388
+              "median": 190.462,
+              "minimum": 186.826,
+              "maximum": 202.362
             }
           ]
         },
@@ -110,16 +110,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 72062.838,
-              "minimum": 58348.794,
-              "maximum": 73562.432
+              "median": 94832.528,
+              "minimum": 78827.121,
+              "maximum": 100827.784
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 204.279,
-              "minimum": 188.104,
-              "maximum": 218.561
+              "median": 254.194,
+              "minimum": 238.477,
+              "maximum": 261.814
             }
           ]
         },
@@ -130,16 +130,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 91329.319,
-              "minimum": 76417.444,
-              "maximum": 92104.458
+              "median": 118247.981,
+              "minimum": 113845.746,
+              "maximum": 132665.856
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 228.569,
-              "minimum": 185.633,
-              "maximum": 237.343
+              "median": 267.363,
+              "minimum": 257.581,
+              "maximum": 275.415
             }
           ]
         },
@@ -150,16 +150,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 90732.349,
-              "minimum": 76273.585,
-              "maximum": 94964.751
+              "median": 117650.45,
+              "minimum": 113062.29,
+              "maximum": 132054.636
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 233.783,
-              "minimum": 200.584,
-              "maximum": 241.752
+              "median": 277.332,
+              "minimum": 255.61,
+              "maximum": 282.876
             }
           ]
         },
@@ -170,16 +170,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 236988.861,
-              "minimum": 51091.808,
-              "maximum": 278054.102
+              "median": 370908.209,
+              "minimum": 340349.109,
+              "maximum": 433918.767
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 508.378,
-              "minimum": 263.282,
-              "maximum": 585.538
+              "median": 597.617,
+              "minimum": 578.966,
+              "maximum": 608.82
             }
           ]
         },
@@ -190,16 +190,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         }
@@ -217,16 +217,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 64215.301,
-              "minimum": 26326.805,
-              "maximum": 66278.786
+              "median": 83436.654,
+              "minimum": 74138.768,
+              "maximum": 89206.627
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 154.101,
-              "minimum": 38.934,
-              "maximum": 157.615
+              "median": 196.118,
+              "minimum": 148.548,
+              "maximum": 202.624
             }
           ]
         },
@@ -237,16 +237,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         }
@@ -264,16 +264,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 31131.425,
-              "minimum": 21497.814,
-              "maximum": 31918.172
+              "median": 45253.524,
+              "minimum": 37058.625,
+              "maximum": 46245.421
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 136.716,
-              "minimum": 67.019,
-              "maximum": 139.085
+              "median": 184.431,
+              "minimum": 172.273,
+              "maximum": 189.34
             }
           ]
         },
@@ -284,16 +284,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 114593.816,
-              "minimum": 77009.151,
-              "maximum": 117809.578
+              "median": 163396.16,
+              "minimum": 151217.458,
+              "maximum": 169980.159
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 583.468,
-              "minimum": 402.501,
-              "maximum": 598.523
+              "median": 768.481,
+              "minimum": 723.221,
+              "maximum": 835.826
             }
           ]
         },
@@ -304,16 +304,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         }
@@ -331,16 +331,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 261585.74,
-              "minimum": 177958.992,
-              "maximum": 269244.164
+              "median": 333024.994,
+              "minimum": 315297.577,
+              "maximum": 358561.892
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 967.049,
-              "minimum": 258.802,
-              "maximum": 1214.744
+              "median": 1403.467,
+              "minimum": 947.602,
+              "maximum": 1576.15
             }
           ]
         },
@@ -351,16 +351,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         }
@@ -378,16 +378,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 336706.282,
-              "minimum": 10844.792,
-              "maximum": 360940.948
+              "median": 441999.087,
+              "minimum": 399962.896,
+              "maximum": 480246.66
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1276.759,
-              "minimum": 1079.817,
-              "maximum": 1468.637
+              "median": 1682.086,
+              "minimum": 1586.243,
+              "maximum": 1904.803
             }
           ]
         },
@@ -398,16 +398,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         }
@@ -425,16 +425,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 112232.054,
-              "minimum": 54363.257,
-              "maximum": 115917.185
+              "median": 146468.418,
+              "minimum": 139771.219,
+              "maximum": 153945.603
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 402.968,
-              "minimum": 185.676,
-              "maximum": 409.463
+              "median": 523.809,
+              "minimum": 498.428,
+              "maximum": 577.871
             }
           ]
         },
@@ -445,16 +445,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 193474.111,
-              "minimum": 90936.406,
-              "maximum": 214323.409
+              "median": 265073.364,
+              "minimum": 246432.537,
+              "maximum": 294281.477
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 795.865,
-              "minimum": 743.824,
-              "maximum": 816.37
+              "median": 998.493,
+              "minimum": 961.944,
+              "maximum": 1123.281
             }
           ]
         },
@@ -465,16 +465,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         }
@@ -492,16 +492,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 205853.672,
-              "minimum": 74618.418,
-              "maximum": 238021.392
+              "median": 363095.485,
+              "minimum": 268309.214,
+              "maximum": 524751.653
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1372.912,
-              "minimum": 756.168,
-              "maximum": 1539.19
+              "median": 1814.61,
+              "minimum": 1639.824,
+              "maximum": 2110.572
             }
           ]
         },
@@ -512,16 +512,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         }
@@ -539,16 +539,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 236988.861,
-              "minimum": 51091.808,
-              "maximum": 278054.102
+              "median": 370908.209,
+              "minimum": 340349.109,
+              "maximum": 433918.767
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 508.378,
-              "minimum": 263.282,
-              "maximum": 585.538
+              "median": 597.617,
+              "minimum": 578.966,
+              "maximum": 608.82
             }
           ]
         },
@@ -559,16 +559,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 216194.409,
-              "minimum": 817.043,
-              "maximum": 270364.978
+              "median": 373984.937,
+              "minimum": 339155.155,
+              "maximum": 419602.251
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 714.945,
-              "minimum": 175.925,
-              "maximum": 822.021
+              "median": 888.048,
+              "minimum": 878.128,
+              "maximum": 894.785
             }
           ]
         },
@@ -579,16 +579,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 295879.006,
-              "minimum": 101447.34,
-              "maximum": 318696.417
+              "median": 401051.55,
+              "minimum": 373743.905,
+              "maximum": 487655.959
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1190.029,
-              "minimum": 849.869,
-              "maximum": 1259.151
+              "median": 1436.605,
+              "minimum": 1306.606,
+              "maximum": 1479.558
             }
           ]
         },
@@ -599,16 +599,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 298807.228,
-              "minimum": 173615.162,
-              "maximum": 337349.381
+              "median": 413609.653,
+              "minimum": 383910.101,
+              "maximum": 456248.874
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1220.176,
-              "minimum": 709.291,
-              "maximum": 1392.715
+              "median": 1658.934,
+              "minimum": 1614.309,
+              "maximum": 1794.608
             }
           ]
         },
@@ -619,16 +619,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 263053.268,
-              "minimum": 4730.435,
-              "maximum": 349011.46
+              "median": 431458.991,
+              "minimum": 400892.763,
+              "maximum": 473106.924
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1453.838,
-              "minimum": 504.288,
-              "maximum": 1531.089
+              "median": 1747.456,
+              "minimum": 1582.312,
+              "maximum": 1998.665
             }
           ]
         },
@@ -639,16 +639,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         },
@@ -659,16 +659,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 333390.539,
-              "minimum": 11432.009,
-              "maximum": 361635.803
+              "median": 453539.068,
+              "minimum": 410143.264,
+              "maximum": 513654.845
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1464.641,
-              "minimum": 669.133,
-              "maximum": 1613.464
+              "median": 1846.07,
+              "minimum": 1718.469,
+              "maximum": 2101.588
             }
           ]
         }
@@ -686,16 +686,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 269187.155,
-              "minimum": 125822.169,
-              "maximum": 288449.559
+              "median": 368760.755,
+              "minimum": 342469.872,
+              "maximum": 386833.347
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1463.373,
-              "minimum": 484.647,
-              "maximum": 1660.307
+              "median": 1928.624,
+              "minimum": 1811.408,
+              "maximum": 2186.493
             }
           ]
         },
@@ -706,16 +706,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 342598.561,
-              "minimum": 207923.444,
-              "maximum": 371631.099
+              "median": 473690.854,
+              "minimum": 441515.756,
+              "maximum": 540364.06
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1531.2,
-              "minimum": 485.06,
-              "maximum": 1563.922
+              "median": 1811.036,
+              "minimum": 1730.225,
+              "maximum": 2013.677
             }
           ]
         },
@@ -726,16 +726,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 366408.793,
-              "minimum": 6272.371,
-              "maximum": 408715.079
+              "median": 470072.336,
+              "minimum": 423005.053,
+              "maximum": 520941.516
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1296.259,
-              "minimum": 405.986,
-              "maximum": 1577.44
+              "median": 1857.469,
+              "minimum": 1696.481,
+              "maximum": 2041.133
             }
           ]
         },
@@ -746,16 +746,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 179416.487,
-              "minimum": 20459.855,
-              "maximum": 347495.303
+              "median": 422076.025,
+              "minimum": 401113.172,
+              "maximum": 488925.103
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1470.802,
-              "minimum": 538.284,
-              "maximum": 1558.658
+              "median": 1768.158,
+              "minimum": 1684.554,
+              "maximum": 2027.393
             }
           ]
         },
@@ -766,16 +766,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 311888.701,
-              "minimum": 175958.622,
-              "maximum": 355424.945
+              "median": 414001.999,
+              "minimum": 379962.918,
+              "maximum": 502369.931
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 726.299,
-              "minimum": 664.246,
-              "maximum": 747.845
+              "median": 778.468,
+              "minimum": 738.923,
+              "maximum": 790.336
             }
           ]
         }
@@ -793,16 +793,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 36352.215,
-              "minimum": 26230.842,
-              "maximum": 36524.022
+              "median": 34279.368,
+              "minimum": 32872.974,
+              "maximum": 35258.482
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 179.906,
-              "minimum": 166.471,
-              "maximum": 182.629
+              "median": 183.932,
+              "minimum": 165.319,
+              "maximum": 187.804
             }
           ]
         },
@@ -813,16 +813,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 66608.107,
-              "minimum": 61783.037,
-              "maximum": 67203.802
+              "median": 64257.37,
+              "minimum": 62575.613,
+              "maximum": 65943.828
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 355.593,
-              "minimum": 323.31,
-              "maximum": 357.608
+              "median": 369.848,
+              "minimum": 339.775,
+              "maximum": 375.824
             }
           ]
         },
@@ -833,16 +833,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 113062.404,
-              "minimum": 109561.456,
-              "maximum": 113628.462
+              "median": 106554.919,
+              "minimum": 101576.957,
+              "maximum": 110090.357
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 685.151,
-              "minimum": 536.137,
-              "maximum": 712.932
+              "median": 722.411,
+              "minimum": 685.332,
+              "maximum": 733.226
             }
           ]
         },
@@ -853,16 +853,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 156198.136,
-              "minimum": 145489.555,
-              "maximum": 157439.599
+              "median": 150697.301,
+              "minimum": 146251.008,
+              "maximum": 156122.298
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1180.667,
-              "minimum": 1029.97,
-              "maximum": 1197.75
+              "median": 1216.928,
+              "minimum": 1183.954,
+              "maximum": 1232.213
             }
           ]
         },
@@ -873,16 +873,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 191791.614,
-              "minimum": 186907.491,
-              "maximum": 193579.021
+              "median": 186785.044,
+              "minimum": 175622.341,
+              "maximum": 193275.047
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1460.279,
-              "minimum": 1405.696,
-              "maximum": 1462.02
+              "median": 1471.144,
+              "minimum": 1423.888,
+              "maximum": 1497.684
             }
           ]
         },
@@ -893,16 +893,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 215511.365,
-              "minimum": 202385.495,
-              "maximum": 220531.463
+              "median": 216502.651,
+              "minimum": 212389.05,
+              "maximum": 218681.19
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1434.926,
-              "minimum": 1383.123,
-              "maximum": 1447.073
+              "median": 1446.107,
+              "minimum": 1396.676,
+              "maximum": 1465.052
             }
           ]
         }
@@ -920,16 +920,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 148480.685,
-              "minimum": 141295.537,
-              "maximum": 148720.011
+              "median": 145372.67,
+              "minimum": 142370.885,
+              "maximum": 147100.832
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 648.492,
-              "minimum": 599.874,
-              "maximum": 652.266
+              "median": 651.597,
+              "minimum": 639.036,
+              "maximum": 657.366
             }
           ]
         },
@@ -940,16 +940,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 214521.342,
-              "minimum": 206345.107,
-              "maximum": 215095.052
+              "median": 210108.26,
+              "minimum": 201503.065,
+              "maximum": 214593.006
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1120.045,
-              "minimum": 1086.523,
-              "maximum": 1123.355
+              "median": 1098.952,
+              "minimum": 1066.591,
+              "maximum": 1117.794
             }
           ]
         },
@@ -960,16 +960,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 215511.365,
-              "minimum": 202385.495,
-              "maximum": 220531.463
+              "median": 216502.651,
+              "minimum": 212389.05,
+              "maximum": 218681.19
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1434.926,
-              "minimum": 1383.123,
-              "maximum": 1447.073
+              "median": 1446.107,
+              "minimum": 1396.676,
+              "maximum": 1465.052
             }
           ]
         },
@@ -980,16 +980,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 136256.662,
-              "minimum": 132323.312,
-              "maximum": 136762.597
+              "median": 134200.916,
+              "minimum": 132117.928,
+              "maximum": 136630.228
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1516.829,
-              "minimum": 1409.856,
-              "maximum": 1533.561
+              "median": 1495.831,
+              "minimum": 1459.09,
+              "maximum": 1517.75
             }
           ]
         }
@@ -1007,16 +1007,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 186489.675,
-              "minimum": 181327.272,
-              "maximum": 188036.645
+              "median": 184685.325,
+              "minimum": 178027.301,
+              "maximum": 187486.413
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1120.047,
-              "minimum": 1051.145,
-              "maximum": 1123.561
+              "median": 1103.367,
+              "minimum": 1066.899,
+              "maximum": 1111.871
             }
           ]
         },
@@ -1027,16 +1027,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 210893.686,
-              "minimum": 161774.558,
-              "maximum": 213675.35
+              "median": 207026.348,
+              "minimum": 201422.755,
+              "maximum": 211970.926
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1274.091,
-              "minimum": 1247.515,
-              "maximum": 1293.469
+              "median": 1278.534,
+              "minimum": 1255.189,
+              "maximum": 1292.478
             }
           ]
         },
@@ -1047,16 +1047,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 215511.365,
-              "minimum": 202385.495,
-              "maximum": 220531.463
+              "median": 216502.651,
+              "minimum": 212389.05,
+              "maximum": 218681.19
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1434.926,
-              "minimum": 1383.123,
-              "maximum": 1447.073
+              "median": 1446.107,
+              "minimum": 1396.676,
+              "maximum": 1465.052
             }
           ]
         },
@@ -1067,16 +1067,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 165232.088,
-              "minimum": 129435.179,
-              "maximum": 167329.342
+              "median": 164675.427,
+              "minimum": 159276.599,
+              "maximum": 165835.175
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1463.315,
-              "minimum": 1394.132,
-              "maximum": 1493.756
+              "median": 1457.562,
+              "minimum": 1401.113,
+              "maximum": 1479.635
             }
           ]
         },
@@ -1087,16 +1087,16 @@
             {
               "width": 1024,
               "height": 1024,
-              "median": 8012.927,
-              "minimum": 7581.977,
-              "maximum": 8039.066
+              "median": 7919.505,
+              "minimum": 7474.225,
+              "maximum": 8009.002
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 58.895,
-              "minimum": 51.188,
-              "maximum": 59.818
+              "median": 60.539,
+              "minimum": 58.763,
+              "maximum": 62.542
             }
           ]
         }
