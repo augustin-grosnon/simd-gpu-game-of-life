@@ -21,6 +21,7 @@ add_executable(
     EngineTest.cpp
     GridTest.cpp
     PatternTest.cpp
+    ProfileTest.cpp
 )
 
 target_compile_definitions(

@@ -88,3 +88,11 @@ def print_studies(data):
 
     print("\nGenerations per second. Steps show the gain over the previous step.")
     print("Other studies show the speed relative to the setting the program uses, marked with *.")
+
+    for tuning in data.get("tuning", []):
+        print(f"\n{tuning['engine']} - Tuned settings")
+
+        for row in tuning["sizes"]:
+            gain = gain_text(row["tuned"]["median"] / row["default"]["median"])
+            settings = ", ".join(f"{key} {value}" for key, value in row["settings"].items())
+            print(f"  {size_name((row['width'], row['height'])):<14}{gain:>7}  {settings}")

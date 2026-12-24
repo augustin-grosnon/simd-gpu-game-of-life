@@ -1297,36 +1297,38 @@ function gainChart(gains, shown) {
     return svg;
 }
 
-function impact() {
-    const compared = (speeds, from, to) => {
-        const gain = speeds[to] / speeds[from];
-        return { times: timesText(gain < 1 ? 1 / gain : gain), word: gain < 1 ? "slower" : "faster" };
-    };
-    function drawSpread(host, device, [before, after], names) {
-        const sizes = after.speeds.map((row, i) => ({ size: row.width, runs: [before.speeds[i], row], gain: row.median / before.speeds[i].median }));
-        const top = Math.max(...sizes.flatMap(({ runs }) => runs.map((run) => run.maximum / runs[1].median)));
-        const best = sizes.reduce((a, b) => (b.gain > a.gain ? b : a));
-        const typical = compared([1, best.gain], 0, 1);
-        const slowest = compared(best.runs.map((run) => run.minimum), 0, 1);
+const compared = (speeds, from, to) => {
+    const gain = speeds[to] / speeds[from];
+    return { times: timesText(gain < 1 ? 1 / gain : gain), word: gain < 1 ? "slower" : "faster" };
+};
 
-        const rows = sizes.flatMap(({ size, runs, gain }) =>
-            runs.map((run, i) => {
-                const at = (v) => (v / runs[1].median / top) * 100;
-                const range = `Slowest ${speedText(run.minimum)}, median ${speedText(run.median)}, fastest ${speedText(run.maximum)}`;
-                return [
-                    h("span", { class: "size", text: i ? "" : `${size}x${size}` }),
-                    h("span", { class: i ? "used" : "", text: names[i] }),
-                    h("div", { class: "track", title: range }, h("div", { class: "range" + (i ? " best" : ""), style: `left:${at(run.minimum)}%;width:${at(run.maximum - run.minimum)}%` }), h("div", { class: "median" + (i ? " best" : ""), style: `left:${at(run.median)}%` })),
-                    h("span", { class: "val" }, speedText(run.median) + " ", h("em", { text: i ? timesText(gain) : "" })),
-                ];
-            })
-        );
-        host.replaceChildren(
-            h("div", { class: "facts" }, h("span", { class: "lead" }, h("b", { text: typical.times }), ` ${typical.word} with pinned threads in the median run, on a ${gridText(best.size)}`), h("span", {}, h("b", { text: slowest.times }), ` ${slowest.word} in the slowest run`)),
-            h("div", { class: "bars spread" }, rows),
-            h("div", { class: "legend" }, h("span", {}, h("i", { class: "mark" }), "Median run, in generations per second"), h("span", {}, h("i", { style: "background:var(--paper-deep)" }), `Slowest to fastest of ${device.optimizations.settings.runs} runs`), device === current ? null : h("b", { text: otherDevice(device) }))
-        );
-    }
+function drawSpread(host, device, [before, after], names, phrase) {
+    const sizes = after.speeds.map((row, i) => ({ size: row.width, runs: [before.speeds[i], row], gain: row.median / before.speeds[i].median }));
+    const top = Math.max(...sizes.flatMap(({ runs }) => runs.map((run) => run.maximum / runs[1].median)));
+    const best = sizes.reduce((a, b) => (b.gain > a.gain ? b : a));
+    const typical = compared([1, best.gain], 0, 1);
+    const slowest = compared(best.runs.map((run) => run.minimum), 0, 1);
+
+    const rows = sizes.flatMap(({ size, runs, gain }) =>
+        runs.map((run, i) => {
+            const at = (v) => (v / runs[1].median / top) * 100;
+            const range = `Slowest ${speedText(run.minimum)}, median ${speedText(run.median)}, fastest ${speedText(run.maximum)}`;
+            return [
+                h("span", { class: "size", text: i ? "" : `${size}x${size}` }),
+                h("span", { class: i ? "used" : "", text: names[i] }),
+                h("div", { class: "track", title: range }, h("div", { class: "range" + (i ? " best" : ""), style: `left:${at(run.minimum)}%;width:${at(run.maximum - run.minimum)}%` }), h("div", { class: "median" + (i ? " best" : ""), style: `left:${at(run.median)}%` })),
+                h("span", { class: "val" }, speedText(run.median) + " ", h("em", { text: i ? timesText(gain) : "" })),
+            ];
+        })
+    );
+    host.replaceChildren(
+        h("div", { class: "facts" }, h("span", { class: "lead" }, h("b", { text: typical.times }), ` ${typical.word} ${phrase} in the median run, on a ${gridText(best.size)}`), h("span", {}, h("b", { text: slowest.times }), ` ${slowest.word} in the slowest run`)),
+        h("div", { class: "bars spread" }, rows),
+        h("div", { class: "legend" }, h("span", {}, h("i", { class: "mark" }), "Median run, in generations per second"), h("span", {}, h("i", { style: "background:var(--paper-deep)" }), `Slowest to fastest of ${device.optimizations.settings.runs} runs`), device === current ? null : h("b", { text: otherDevice(device) }))
+    );
+}
+
+function impact() {
     function draw(host) {
         const { study: key, pick, labels, text } = host.dataset;
         const device = deviceWithStudy(key);
@@ -1339,7 +1341,7 @@ function impact() {
         if (host.hidden) return void host.replaceChildren();
 
         const names = variants.map((v, i) => (labels ? labels.split("|")[i] : v.name));
-        if ("spread" in host.dataset) return drawSpread(host, device, variants, names);
+        if ("spread" in host.dataset) return drawSpread(host, device, variants, names, text);
         const used = picked ? variants.length - 1 : variants.findIndex((v) => v.isUsed);
         const from = used === 0 ? variants.length - 1 : 0;
         const phrase = text.replace("{to}", names[used]).replace("{from}", names[from]);
@@ -1368,7 +1370,52 @@ function impact() {
         host.replaceChildren(facts, h("div", { class: "impact-sizes" }, charts), legend);
         if (hadFocus) picker.focus({ preventScroll: true });
     }
-    onData(() => $$(".impact").forEach(draw));
+    onData(() => $$(".impact[data-study]").forEach(draw));
+}
+
+const TUNED = {
+    CPU: [
+        ["Threads", (o) => o.threadCount],
+        ["Generations per pass", (o) => o.generationsPerPass],
+        ["Rows per tile", (o) => o.rowsPerTile],
+    ],
+    GPU: [
+        ["Generations per pass", (o) => o.generationsPerPass],
+        ["Rows per work-group", (o) => o.itemsPerGroup * o.rowsPerItem],
+        ["Rows per work-item", (o) => o.rowsPerItem],
+    ],
+};
+
+function tuning() {
+    const tuningOf = (device) => (device && device.optimizations && device.optimizations.tuning) || [];
+    function draw() {
+        const device = [current, ...DEVICES].find((d) => tuningOf(d).length);
+        $("#tuning").hidden = $("nav.rail a[href='#tuning']").hidden = !device;
+        if (!device) return;
+
+        setText("tune-command", `./scripts/run.sh --profile benchmarks/results/${device.id}/profile.txt`);
+        for (const [engine, columns] of Object.entries(TUNED)) {
+            const fig = $(`#tune-${engine.toLowerCase()}`);
+            const host = $(".impact", fig);
+            const found = tuningOf(device).find((x) => x.engine === engine);
+            fig.hidden = !found;
+            if (!found) continue;
+
+            const isChanged = (row, value) => value(row.settings) !== value(found.defaults);
+            const speeds = (key) => ({ speeds: found.sizes.map((row) => ({ width: row.width, ...row[key] })) });
+            if (found.sizes.some((row) => columns.some(([, value]) => isChanged(row, value)))) drawSpread(host, device, [speeds("default"), speeds("tuned")], ["Default", "Tuned"], "with the tuned settings");
+            else host.replaceChildren(h("p", { class: "note" }, "The default settings are the fastest for every grid size. ", h("b", { text: otherDevice(device) || "" })));
+
+            host.append(
+                h("table", { class: "settings" },
+                    h("thead", {}, h("tr", {}, h("th", { text: "Grid size" }), columns.map(([name]) => h("th", { text: name })))),
+                    h("tbody", {}, found.sizes.map((row) => h("tr", {}, h("td", { text: `${row.width}x${row.width}` }), columns.map(([, value]) => h("td", { class: isChanged(row, value) ? "changed" : "", text: value(row.settings) })))))
+                ),
+                h("div", { class: "legend" }, h("span", {}, h("i", { style: "background:var(--accent-soft)" }), "Different from the default"))
+            );
+        }
+    }
+    onData(draw);
 }
 
 function steps() {
@@ -1439,5 +1486,6 @@ gpu();
 pipeline();
 results();
 impact();
+tuning();
 steps();
 rail();

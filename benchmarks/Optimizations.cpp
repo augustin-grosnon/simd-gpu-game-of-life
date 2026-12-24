@@ -14,6 +14,7 @@
 #include <functional>
 #include <iostream>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <optional>
 #include <print>
@@ -32,6 +33,8 @@ constexpr auto passCount = 5;
 constexpr auto runsPerPass = 3;
 
 constexpr auto secondsPerRun = 0.05;
+
+constexpr auto smallestGain = 1.03;
 
 constexpr auto gridSizes = std::to_array({512, 1024, 2048, 4096, 8192, 16384});
 
@@ -66,6 +69,26 @@ struct Entry
     int generations = 1;
 
     std::vector<double> speeds;
+};
+
+struct TunedSize
+{
+    int size;
+
+    Options options;
+
+    std::vector<double> defaultSpeeds;
+
+    std::vector<double> tunedSpeeds;
+};
+
+struct Tuning
+{
+    std::string engine;
+
+    Options used;
+
+    std::vector<TunedSize> sizes;
 };
 
 auto isSupported(
@@ -122,19 +145,6 @@ auto sweep(
     return variants;
 }
 
-auto usedCpuOptions() -> Life::CpuOptions
-{
-    for (const auto kernel : {Life::CpuKernel::BitsAvx512, Life::CpuKernel::BitsAvx2})
-    {
-        if (Life::isSupported(kernel))
-        {
-            return Life::allCoreOptions(kernel);
-        }
-    }
-
-    return Life::allCoreOptions(Life::CpuKernel::Bits64);
-}
-
 auto cpuSteps(
     const Life::CpuOptions& used
 ) -> std::vector<Variant>
@@ -179,7 +189,7 @@ auto cpuStudies() -> std::vector<Study>
 {
     using enum Life::CpuKernel;
 
-    const auto used = usedCpuOptions();
+    const auto used = Life::allCoreOptions(Life::fastestKernel());
 
     const auto withKernel = [&](Life::CpuKernel kernel) -> Life::CpuOptions {
         auto options = used;
@@ -399,18 +409,14 @@ auto findEntry(
     });
 }
 
-auto measure(
+auto entriesOf(
     const std::vector<Study>& studies
 ) -> std::vector<Entry>
 {
     std::vector<Entry> entries;
 
-    std::vector<Life::Grid> grids;
-
     for (const auto size : gridSizes)
     {
-        grids.push_back(Life::Grid::random(size, size, 1));
-
         for (const auto& study : studies)
         {
             for (const auto& variant : study.variants)
@@ -423,10 +429,25 @@ auto measure(
         }
     }
 
-    const auto create = [&](const Entry& entry) -> std::unique_ptr<Life::Engine> {
-        const auto grid = std::ranges::find(grids, entry.size, &Life::Grid::width);
+    return entries;
+}
 
-        return createEngine(*grid, entry.options);
+auto measure(
+    std::vector<Entry>& entries
+) -> void
+{
+    std::map<int, Life::Grid> grids;
+
+    for (const auto& entry : entries)
+    {
+        if (!grids.contains(entry.size))
+        {
+            grids.emplace(entry.size, Life::Grid::random(entry.size, entry.size, 1));
+        }
+    }
+
+    const auto create = [&](const Entry& entry) -> std::unique_ptr<Life::Engine> {
+        return createEngine(grids.at(entry.size), entry.options);
     };
 
     std::vector<std::reference_wrapper<Entry>> order(entries.begin(), entries.end());
@@ -461,8 +482,201 @@ auto measure(
             }
         }
     }
+}
 
-    return entries;
+auto median(
+    std::vector<double> speeds
+) -> double
+{
+    std::ranges::sort(speeds);
+
+    return speeds.at(speeds.size() / 2);
+}
+
+template <typename EngineOptions, typename... Settings>
+auto fastestWith(
+    std::vector<Entry>& entries, int size, const EngineOptions& used, Settings... settings
+) -> EngineOptions
+{
+    auto fastest = used;
+
+    auto fastestSpeed = smallestGain * median(findEntry(entries, size, used)->speeds);
+
+    for (const auto& entry : entries)
+    {
+        const auto* options = std::get_if<EngineOptions>(&entry.options);
+
+        if (entry.size != size || options == nullptr)
+        {
+            continue;
+        }
+
+        auto others = *options;
+
+        ((others.*settings = used.*settings), ...);
+
+        const auto speed = median(entry.speeds);
+
+        if (others == used && speed > fastestSpeed)
+        {
+            fastest = *options;
+
+            fastestSpeed = speed;
+        }
+    }
+
+    return fastest;
+}
+
+auto combineFastest(
+    std::vector<Entry>& entries, int size, const Life::CpuOptions& used
+) -> Life::CpuOptions
+{
+    auto options = used;
+
+    for (const auto setting :
+         {&Life::CpuOptions::threadCount,
+          &Life::CpuOptions::generationsPerPass,
+          &Life::CpuOptions::rowsPerTile})
+    {
+        options.*setting = fastestWith(entries, size, used, setting).*setting;
+    }
+
+    return options;
+}
+
+auto combineFastest(
+    std::vector<Entry>& entries, int size, const Life::GpuOptions& used
+) -> Life::GpuOptions
+{
+    auto options = fastestWith(
+        entries, size, used, &Life::GpuOptions::itemsPerGroup, &Life::GpuOptions::rowsPerItem
+    );
+
+    options.generationsPerPass =
+        fastestWith(entries, size, used, &Life::GpuOptions::generationsPerPass).generationsPerPass;
+
+    return Life::GpuEngine::isSupported(options) ? options : used;
+}
+
+auto tune(
+    std::vector<Entry>& entries, std::optional<int> device
+) -> std::vector<Tuning>
+{
+    std::vector<Tuning> tunings{
+        {.engine = "CPU", .used = Life::allCoreOptions(Life::fastestKernel()), .sizes = {}}};
+
+    if (device)
+    {
+        tunings.push_back(
+            {.engine = "GPU", .used = Life::GpuOptions{.device = *device}, .sizes = {}}
+        );
+    }
+
+    // * the choices are measured again, as the fastest of many runs is partly luck.
+    std::vector<Entry> choices;
+
+    for (auto& tuning : tunings)
+    {
+        for (const auto size : gridSizes)
+        {
+            const auto options = std::visit(
+                [&](const auto& used) -> Options { return combineFastest(entries, size, used); },
+                tuning.used
+            );
+
+            const auto& speeds = findEntry(entries, size, tuning.used)->speeds;
+
+            tuning.sizes.push_back(
+                {.size = size, .options = options, .defaultSpeeds = speeds, .tunedSpeeds = speeds}
+            );
+
+            if (options != tuning.used)
+            {
+                choices.push_back({.size = size, .options = tuning.used, .speeds = {}});
+
+                choices.push_back({.size = size, .options = options, .speeds = {}});
+            }
+        }
+    }
+
+    measure(choices);
+
+    for (auto& tuning : tunings)
+    {
+        for (auto& [size, options, defaultSpeeds, tunedSpeeds] : tuning.sizes)
+        {
+            if (options == tuning.used)
+            {
+                continue;
+            }
+
+            defaultSpeeds = findEntry(choices, size, tuning.used)->speeds;
+
+            tunedSpeeds = findEntry(choices, size, options)->speeds;
+
+            if (median(tunedSpeeds) < smallestGain * median(defaultSpeeds))
+            {
+                options = tuning.used;
+
+                tunedSpeeds = defaultSpeeds;
+            }
+        }
+    }
+
+    return tunings;
+}
+
+auto formatSettings(
+    const Options& options
+) -> std::string
+{
+    if (const auto* cpu = std::get_if<Life::CpuOptions>(&options))
+    {
+        return std::format(
+            R"({{"threadCount": {}, "generationsPerPass": {}, "rowsPerTile": {}}})",
+            cpu->threadCount,
+            cpu->generationsPerPass,
+            cpu->rowsPerTile
+        );
+    }
+
+    const auto& gpu = std::get<Life::GpuOptions>(options);
+
+    return std::format(
+        R"({{"generationsPerPass": {}, "itemsPerGroup": {}, "rowsPerItem": {}}})",
+        gpu.generationsPerPass,
+        gpu.itemsPerGroup,
+        gpu.rowsPerItem
+    );
+}
+
+auto printTuning(
+    const Tuning& tuning
+) -> void
+{
+    std::println(
+        R"(    {{"engine": "{}", "defaults": {}, "sizes": [)",
+        tuning.engine,
+        formatSettings(tuning.used)
+    );
+
+    for (auto position = std::size_t{}; position < tuning.sizes.size(); ++position)
+    {
+        const auto& [size, options, defaultSpeeds, tunedSpeeds] = tuning.sizes.at(position);
+
+        std::println(
+            R"(      {{"width": {}, "height": {}, "settings": {}, "default": {{{}}}, "tuned": {{{}}}}}{})",
+            size,
+            size,
+            formatSettings(options),
+            Benchmark::formatSpeeds(defaultSpeeds),
+            Benchmark::formatSpeeds(tunedSpeeds),
+            position + 1 < tuning.sizes.size() ? "," : ""
+        );
+    }
+
+    std::print("    ]}}");
 }
 
 auto printStudy(
@@ -511,7 +725,11 @@ auto run() -> void
 
     const auto studies = supportedStudies(device);
 
-    auto entries = measure(studies);
+    auto entries = entriesOf(studies);
+
+    measure(entries);
+
+    const auto tunings = tune(entries, device);
 
     std::println("{{");
 
@@ -534,6 +752,16 @@ auto run() -> void
         printStudy(studies.at(position), entries);
 
         std::println("{}", position + 1 < studies.size() ? "," : "");
+    }
+
+    std::println("  ],");
+    std::println(R"(  "tuning": [)");
+
+    for (auto position = std::size_t{}; position < tunings.size(); ++position)
+    {
+        printTuning(tunings.at(position));
+
+        std::println("{}", position + 1 < tunings.size() ? "," : "");
     }
 
     std::println("  ]");

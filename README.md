@@ -50,7 +50,7 @@ Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensio
 
 | Command | Result |
 | --- | --- |
-| `./scripts/run.sh [--engine gpu] [--size 4096] [pattern.rle]` | Builds and runs the viewer |
+| `./scripts/run.sh [--engine gpu] [--size 4096] [--profile file] [pattern.rle]` | Builds and runs the viewer |
 | `./scripts/test.sh` | Builds and runs the tests |
 | `./scripts/benchmark.sh` | Measures this device, then updates this page, the page of the device and the walkthrough page. Add `benchmark` or `optimizations` to run only one of the two |
 | `python scripts/report.py [file.json]` | Adds results measured on another device, if any, and updates the same pages without measuring |
@@ -64,6 +64,8 @@ Each device has a folder in [benchmarks/results](benchmarks/results), named afte
 `fix.sh` and `check.sh` need clang-format and clang-tidy 22.
 
 The viewer starts with a random grid of 1024x1024 cells, or with a pattern in the [RLE format](https://conwaylife.com/wiki/Run_Length_Encoded) such as those in [patterns](patterns). `--size` takes a multiple of 512, and `--engine` a part of an engine name, such as `avx2` or `gpu`.
+
+`--profile` replaces the default settings with the fastest ones measured on this computer for each grid size: threads, generations per pass and rows per tile on the CPU, generations per pass and work-group shape on the GPU. It is off by default. `./scripts/benchmark.sh optimizations` writes the profile to `profile.txt` in the folder of the device. A setting only changes when a second measurement confirms a gain of at least 3%. The profile applies to the fastest CPU engine and to the GPU it was measured on, which are marked `tuned` in the window title.
 
 | Key | Action |
 | --- | --- |

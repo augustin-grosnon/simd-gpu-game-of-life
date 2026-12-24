@@ -1,6 +1,7 @@
 #include "Life/Engine.hpp"
 #include "Life/Grid.hpp"
 #include "Life/Pattern.hpp"
+#include "Life/Profile.hpp"
 #include "Viewer.hpp"
 
 #include <algorithm>
@@ -23,13 +24,16 @@
 namespace
 {
 
-constexpr auto usage = "Usage: game-of-life [--engine name] [--size cells] [pattern.rle]";
+constexpr auto usage =
+    "Usage: game-of-life [--engine name] [--size cells] [--profile file] [pattern.rle]";
 
 struct Options
 {
     std::string engine;
 
     int size = 1024;
+
+    Life::Profile profile;
 
     std::optional<std::string> pattern;
 };
@@ -44,7 +48,7 @@ auto parseOptions(
     {
         const std::string_view name(*argument);
 
-        if (name == "--engine" || name == "--size")
+        if (name == "--engine" || name == "--size" || name == "--profile")
         {
             if (++argument == arguments.end())
             {
@@ -54,6 +58,10 @@ auto parseOptions(
             if (name == "--engine")
             {
                 options.engine = *argument;
+            }
+            else if (name == "--profile")
+            {
+                options.profile = Life::loadProfile(*argument);
             }
             else
             {
@@ -134,7 +142,7 @@ auto main(
         const auto options =
             parseOptions(std::span(argv, static_cast<std::size_t>(argc)).subspan(1));
 
-        auto engines = Life::availableEngines();
+        auto engines = Life::availableEngines(options.profile);
 
         const auto selected = findEngine(engines, options.engine);
 

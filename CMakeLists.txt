@@ -61,6 +61,7 @@ add_library(
     src/Engine.cpp
     src/Grid.cpp
     src/Pattern.cpp
+    src/Profile.cpp
     src/System.cpp
 
     src/Cpu/ByteGrid.cpp

@@ -140,6 +140,7 @@ nav.rail a.current::before {
 
 main {
     min-width: 0;
+    counter-reset: step;
 }
 
 section {
@@ -176,6 +177,11 @@ h3 {
     font-size: 13px;
     color: var(--dim);
     margin-bottom: 6px;
+}
+
+.step::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
 }
 
 .lede {
@@ -1239,6 +1245,43 @@ footer {
 .legend i.mark {
     width: 3px;
     background: var(--ink);
+}
+
+.settings {
+    margin: 28px 0 12px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.settings th,
+.settings td {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--hair);
+    text-align: right;
+    font-weight: 400;
+}
+
+.settings th {
+    color: var(--dim);
+    vertical-align: bottom;
+}
+
+.settings td {
+    font-family: var(--mono);
+}
+
+.settings :first-child {
+    text-align: left;
+}
+
+.settings td:first-child,
+.settings th:first-child {
+    padding-left: 0;
+}
+
+.settings .changed {
+    background: var(--accent-soft);
+    font-weight: 700;
 }
 
 .bars.devices {

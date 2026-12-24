@@ -119,6 +119,19 @@ auto isSupported(
     return hasSimd(requiredSimd(kernel));
 }
 
+auto fastestKernel() -> CpuKernel
+{
+    for (const auto kernel : {CpuKernel::BitsAvx512, CpuKernel::BitsAvx2})
+    {
+        if (isSupported(kernel))
+        {
+            return kernel;
+        }
+    }
+
+    return CpuKernel::Bits64;
+}
+
 auto stepRowsFor(
     CpuKernel kernel
 ) -> StepRows

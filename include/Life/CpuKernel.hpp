@@ -23,6 +23,9 @@ enum class CpuKernel : std::uint8_t
 [[nodiscard]]
 auto isSupported(CpuKernel kernel) -> bool;
 
+[[nodiscard]]
+auto fastestKernel() -> CpuKernel;
+
 } // namespace Life
 
 #endif // LIFE_CPUKERNEL_HPP

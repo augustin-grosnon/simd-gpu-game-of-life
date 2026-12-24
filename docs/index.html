@@ -21,6 +21,7 @@
     <a href="#threads">Threads</a>
     <a href="#passes">Generations per pass</a>
     <a href="#gpu">GPU</a>
+    <a href="#tuning">Tuning</a>
     <a href="#pipeline">Pipeline</a>
     <a href="#results">Results</a>
     </div>
@@ -61,7 +62,7 @@
 </section>
 
 <section id="rules">
-    <div class="step">01</div>
+    <div class="step"></div>
     <h2>Rules and baseline</h2>
     <p class="lede">A live cell with 2 or 3 live neighbors stays alive. A dead cell with exactly 3 live neighbors becomes alive. Every other cell is dead in the next generation.</p>
     <div class="fig">
@@ -85,7 +86,7 @@
 </section>
 
 <section id="packing">
-    <div class="step">02</div>
+    <div class="step"></div>
     <h2>Bit packing</h2>
     <p class="lede">A cell is either alive or dead, so one bit is enough. The program stores 64 cells in one 64-bit number, called a block, instead of one byte per cell.</p>
 
@@ -146,7 +147,7 @@
 </section>
 
 <section id="counting">
-    <div class="step">03</div>
+    <div class="step"></div>
     <h2>Counting neighbors with bitwise operations</h2>
     <p class="lede">Counting the 8 neighbors of each cell one by one is slow. A short chain of bitwise operations counts them for all 64 cells of a block at once.</p>
     <p class="note" style="margin:0 0 18px">Each row on the left is a block, shown with 16 of its 64 bits. Each column is one cell. XOR (<span class="mono">^</span>), AND (<span class="mono">&amp;</span>), OR (<span class="mono">|</span>) and NOT (<span class="mono">~</span>) work on every column at once. Click a column to follow one cell.</p>
@@ -202,7 +203,7 @@
 </section>
 
 <section id="simd">
-    <div class="step">04</div>
+    <div class="step"></div>
     <h2>SIMD</h2>
     <p class="lede">SIMD (single instruction, multiple data) instructions apply the same operation to several blocks at once. A normal 64-bit instruction handles 1 block, AVX2 handles 4 and AVX-512 handles 8.</p>
 
@@ -248,7 +249,7 @@
 </section>
 
 <section id="threads">
-    <div class="step">05</div>
+    <div class="step"></div>
     <h2>Threads</h2>
     <p class="lede">A CPU has several cores that can run at the same time. The program splits the rows of the grid into bands, and each core computes one band.</p>
     <div class="fig">
@@ -276,13 +277,13 @@
     <div class="fig">
         <h3>Speed with pinned threads</h3>
         <p class="note" style="margin:0 0 12px">Without pinning, a thread can move away from the core that has its rows in cache, or share a core with another thread. This slows down some runs, by an amount that depends on the grid size. Each grid size has its own scale.</p>
-        <div class="impact" data-study="CPU/Pinned threads" data-labels="Not pinned|Pinned" data-spread></div>
+        <div class="impact" data-study="CPU/Pinned threads" data-labels="Not pinned|Pinned" data-text="with pinned threads" data-spread></div>
     </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
 </section>
 
 <section id="passes">
-    <div class="step">06</div>
+    <div class="step"></div>
     <h2>Generations per pass</h2>
     <p class="lede">Reading the grid from memory takes longer than computing on it. So the program advances a small piece of the grid by many generations each time it reads it.</p>
     <div class="fig">
@@ -318,7 +319,7 @@
 </section>
 
 <section id="gpu">
-    <div class="step">07</div>
+    <div class="step"></div>
     <h2>GPU</h2>
     <p class="lede">A GPU runs thousands of small threads. The grid is cut into work-groups, and each work-group advances its own piece by 32 generations without writing to main memory in between.</p>
     <div class="fig">
@@ -367,8 +368,25 @@
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Gpu/Step.cl">Step.cl</a></div>
 </section>
 
+<section id="tuning">
+    <div class="step"></div>
+    <h2>Tuning</h2>
+    <p class="lede">The fastest settings depend on the computer and on the grid size. The program can load a profile, a file with the fastest settings measured on this computer for each grid size. Without one, it uses the same settings for every grid size.</p>
+    <div class="fig" id="tune-cpu">
+        <h3>CPU</h3>
+        <div class="impact"></div>
+    </div>
+    <div class="fig" id="tune-gpu">
+        <h3>GPU</h3>
+        <div class="impact"></div>
+    </div>
+    <p class="note">The optimization benchmark finds the fastest value of each setting, then measures them together against the defaults. It keeps them only if they are at least 3% faster.</p>
+    <p class="note">To use the profile, run <code id="tune-command"></code>.</p>
+    <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Profile.cpp">Profile.cpp</a></div>
+</section>
+
 <section id="pipeline">
-    <div class="step">08</div>
+    <div class="step"></div>
     <h2>The whole pipeline</h2>
     <p class="lede">The first three stages run once. The others repeat for every frame, which advances the grid by one or more passes. Select a stage to see what it does and where it is in the code.</p>
     <div class="fig">
@@ -393,7 +411,7 @@
 </section>
 
 <section id="results">
-    <div class="step">09</div>
+    <div class="step"></div>
     <h2>Results</h2>
     <p class="lede" data-needs="benchmark">Measured on <span id="res-hw"></span>. Each value is the median of <span id="res-runs"></span> runs.</p>
     <p class="note" data-missing="benchmark">The benchmark was not run on the <span class="device-name"></span>.</p>
