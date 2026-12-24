@@ -18,10 +18,17 @@ endif()
 
 add_executable(
     LifeTest
+    BandsTest.cpp
     EngineTest.cpp
     GridTest.cpp
     PatternTest.cpp
     ProfileTest.cpp
+)
+
+target_include_directories(
+    LifeTest
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/src
 )
 
 target_compile_definitions(

@@ -1,5 +1,6 @@
 #include "Life/CpuEngine.hpp"
 
+#include "Cpu/Bands.hpp"
 #include "Cpu/ByteGrid.hpp"
 #include "Cpu/StepRows.hpp"
 #include "Life/CpuKernel.hpp"
@@ -87,32 +88,15 @@ auto CpuEngine::bandBorders(
 {
     const auto height = grids_.front().height();
 
-    std::vector<int> borders;
-
     if (std::cmp_not_equal(bandSpeeds_.size(), bandCount))
     {
-        for (auto band = 0; band <= bandCount; ++band)
-        {
-            borders.push_back(height * band / bandCount);
-        }
-
-        return borders;
+        return equalBands(height, bandCount);
     }
 
-    const auto total = std::accumulate(bandSpeeds_.begin(), bandSpeeds_.end(), 0.0);
+    // * smaller bands would reduce the generations per pass of every thread.
+    const auto smallestBand = std::min(height / bandCount, 2 * options_.generationsPerPass);
 
-    auto sum = 0.0;
-
-    for (const auto speed : bandSpeeds_)
-    {
-        borders.push_back(static_cast<int>(height * sum / total));
-
-        sum += speed;
-    }
-
-    borders.push_back(height);
-
-    return borders;
+    return bandsBySpeed(height, smallestBand, bandSpeeds_);
 }
 
 auto CpuEngine::updateBandSpeeds(
@@ -125,7 +109,7 @@ auto CpuEngine::updateBandSpeeds(
     {
         const auto rows = borders.at(band + 1) - borders.at(band);
 
-        if (rows == 0 || busySeconds.at(band) <= 0)
+        if (busySeconds.at(band) <= 0)
         {
             return;
         }

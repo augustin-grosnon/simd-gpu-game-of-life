@@ -64,6 +64,7 @@ add_library(
     src/Profile.cpp
     src/System.cpp
 
+    src/Cpu/Bands.cpp
     src/Cpu/ByteGrid.cpp
     src/Cpu/CpuEngine.cpp
     src/Cpu/CpuKernel.cpp
