@@ -18,6 +18,7 @@
 #include <optional>
 #include <print>
 #include <random>
+#include <set>
 #include <string>
 #include <utility>
 #include <variant>
@@ -123,17 +124,15 @@ auto sweep(
 
 auto usedCpuOptions() -> Life::CpuOptions
 {
-    Life::CpuOptions options{.threadCount = static_cast<int>(Life::physicalCores().size())};
-
-    for (const auto kernel : {Life::CpuKernel::BitsAvx2, Life::CpuKernel::BitsAvx512})
+    for (const auto kernel : {Life::CpuKernel::BitsAvx512, Life::CpuKernel::BitsAvx2})
     {
         if (Life::isSupported(kernel))
         {
-            options.kernel = kernel;
+            return Life::allCoreOptions(kernel);
         }
     }
 
-    return options;
+    return Life::allCoreOptions(Life::CpuKernel::Bits64);
 }
 
 auto cpuSteps(
@@ -164,6 +163,8 @@ auto cpuSteps(
     }
 
     options.threadCount = used.threadCount;
+
+    options.sizesBandsBySpeed = used.sizesBandsBySpeed;
 
     variants.push_back({.name = std::format("{} threads", used.threadCount), .options = options});
 
@@ -203,14 +204,20 @@ auto cpuStudies() -> std::vector<Study>
 
     unpinned.isPinned = false;
 
-    std::vector<int> threadCounts;
+    auto equalBands = used;
+
+    equalBands.sizesBandsBySpeed = false;
+
+    const auto performanceCores = static_cast<int>(
+        std::ranges::count(Life::physicalCores(), false, &Life::Core::isEfficiency)
+    );
+
+    std::set<int> threadCounts{performanceCores, used.threadCount};
 
     for (auto count = 1; count < used.threadCount; count *= 2)
     {
-        threadCounts.push_back(count);
+        threadCounts.insert(count);
     }
-
-    threadCounts.push_back(used.threadCount);
 
     const auto study = [&](std::string name, std::vector<Variant> variants) -> Study {
         return {
@@ -248,7 +255,14 @@ auto cpuStudies() -> std::vector<Study>
             {{.name = "Off", .options = withKernel(BitsAvx512FunnelShift)},
              {.name = "On", .options = withKernel(BitsAvx512)}}
         ),
-        study("Threads", sweep(used, &Life::CpuOptions::threadCount, threadCounts)),
+        study(
+            "Threads",
+            sweep(used, &Life::CpuOptions::threadCount, {threadCounts.begin(), threadCounts.end()})
+        ),
+        study(
+            "Rows per core",
+            {{.name = "Equal", .options = equalBands}, {.name = "By core speed", .options = used}}
+        ),
         study(
             "Pinned threads",
             {{.name = "Off", .options = unpinned}, {.name = "On", .options = used}}
@@ -364,6 +378,11 @@ auto supportedStudies(
         std::erase_if(study.variants, [](const Variant& variant) -> bool {
             return !isSupported(variant.options);
         });
+
+        const auto repeated =
+            std::ranges::unique(study.variants, std::ranges::equal_to{}, &Variant::options);
+
+        study.variants.erase(repeated.begin(), repeated.end());
     }
 
     std::erase_if(studies, [](const Study& study) -> bool { return study.variants.size() < 2; });

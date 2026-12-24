@@ -126,6 +126,14 @@ auto testedEngines() -> std::vector<Life::EngineOption>
 
     addCpu("CPU not pinned", {.threadCount = 3, .isPinned = false});
 
+    for (const auto threadCount : {3, 64})
+    {
+        addCpu(
+            "CPU bands by speed " + std::to_string(threadCount),
+            {.threadCount = threadCount, .sizesBandsBySpeed = true}
+        );
+    }
+
     for (const auto generations : {1, 5, 64})
     {
         addCpu(

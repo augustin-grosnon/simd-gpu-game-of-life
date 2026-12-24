@@ -8,9 +8,12 @@
 
 #include <algorithm>
 #include <barrier>
+#include <chrono>
 #include <cstddef>
+#include <numeric>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace Life
@@ -34,6 +37,19 @@ auto stored(
 }
 
 } // namespace
+
+auto allCoreOptions(
+    CpuKernel kernel
+) -> CpuOptions
+{
+    const auto cores = physicalCores();
+
+    return {
+        .kernel = kernel,
+        .threadCount = static_cast<int>(cores.size()),
+        .sizesBandsBySpeed = std::ranges::any_of(cores, &Core::isEfficiency),
+    };
+}
 
 CpuEngine::CpuEngine(
     const Grid& grid, const CpuOptions& options
@@ -65,6 +81,76 @@ auto CpuEngine::load(
     current_ = 0;
 }
 
+auto CpuEngine::bandBorders(
+    int bandCount
+) const -> std::vector<int>
+{
+    const auto height = grids_.front().height();
+
+    std::vector<int> borders;
+
+    if (std::cmp_not_equal(bandSpeeds_.size(), bandCount))
+    {
+        for (auto band = 0; band <= bandCount; ++band)
+        {
+            borders.push_back(height * band / bandCount);
+        }
+
+        return borders;
+    }
+
+    const auto total = std::accumulate(bandSpeeds_.begin(), bandSpeeds_.end(), 0.0);
+
+    auto sum = 0.0;
+
+    for (const auto speed : bandSpeeds_)
+    {
+        borders.push_back(static_cast<int>(height * sum / total));
+
+        sum += speed;
+    }
+
+    borders.push_back(height);
+
+    return borders;
+}
+
+auto CpuEngine::updateBandSpeeds(
+    const std::vector<int>& borders, const std::vector<double>& busySeconds
+) -> void
+{
+    std::vector<double> speeds;
+
+    for (auto band = std::size_t{}; band < busySeconds.size(); ++band)
+    {
+        const auto rows = borders.at(band + 1) - borders.at(band);
+
+        if (rows == 0 || busySeconds.at(band) <= 0)
+        {
+            return;
+        }
+
+        speeds.push_back(rows / busySeconds.at(band));
+    }
+
+    const auto fastest = std::ranges::max(speeds);
+
+    for (auto& speed : speeds)
+    {
+        speed /= fastest;
+    }
+
+    if (bandSpeeds_.size() == speeds.size())
+    {
+        for (auto band = std::size_t{}; band < speeds.size(); ++band)
+        {
+            speeds.at(band) = std::midpoint(speeds.at(band), bandSpeeds_.at(band));
+        }
+    }
+
+    bandSpeeds_ = std::move(speeds);
+}
+
 auto CpuEngine::advance(
     int generations
 ) -> void
@@ -77,8 +163,18 @@ auto CpuEngine::advance(
 
     const auto rowsPerTile = options_.rowsPerTile;
 
-    const auto generationsPerPass =
-        std::clamp(height / threadCount / 2, 1, options_.generationsPerPass);
+    const auto borders = bandBorders(threadCount);
+
+    auto smallestBand = height;
+
+    for (auto band = std::size_t{1}; band < borders.size(); ++band)
+    {
+        smallestBand = std::min(smallestBand, borders.at(band) - borders.at(band - 1));
+    }
+
+    const auto generationsPerPass = std::clamp(smallestBand / 2, 1, options_.generationsPerPass);
+
+    std::vector<double> busySeconds(static_cast<std::size_t>(threadCount));
 
     std::barrier phaseDone(threadCount);
 
@@ -104,32 +200,51 @@ auto CpuEngine::advance(
     const auto run = [&](int thread) -> void {
         if (options_.isPinned)
         {
-            pinCurrentThread(cores_.at(static_cast<std::size_t>(thread) % cores_.size()));
+            pinCurrentThread(cores_.at(static_cast<std::size_t>(thread) % cores_.size()).processor);
         }
 
-        const auto first = height * thread / threadCount;
+        const auto first = borders.at(static_cast<std::size_t>(thread));
 
-        const auto last = height * (thread + 1) / threadCount;
+        const auto last = borders.at(static_cast<std::size_t>(thread) + 1);
 
         const auto hasBandAbove = thread > 0;
 
         const auto hasBandBelow = thread < threadCount - 1;
 
+        auto busy = std::chrono::steady_clock::duration{};
+
+        const auto timed = [&](const auto& work) -> void {
+            if (!options_.sizesBandsBySpeed)
+            {
+                work();
+
+                return;
+            }
+
+            const auto begin = std::chrono::steady_clock::now();
+
+            work();
+
+            busy += std::chrono::steady_clock::now() - begin;
+        };
+
         for (auto start = 0; start < generations; start += generationsPerPass)
         {
             const auto count = std::min(generationsPerPass, generations - start);
 
-            for (auto y = first; y < last + count - 1; y += rowsPerTile)
-            {
-                for (auto offset = 0; offset < count; ++offset)
+            timed([&] -> void {
+                for (auto y = first; y < last + count - 1; y += rowsPerTile)
                 {
-                    step(
-                        start + offset,
-                        std::max(y - offset, hasBandAbove ? first + offset : first),
-                        std::min(y + rowsPerTile - offset, hasBandBelow ? last - offset : last)
-                    );
+                    for (auto offset = 0; offset < count; ++offset)
+                    {
+                        step(
+                            start + offset,
+                            std::max(y - offset, hasBandAbove ? first + offset : first),
+                            std::min(y + rowsPerTile - offset, hasBandBelow ? last - offset : last)
+                        );
+                    }
                 }
-            }
+            });
 
             phaseDone.arrive_and_wait();
 
@@ -138,13 +253,18 @@ auto CpuEngine::advance(
                 continue;
             }
 
-            for (auto offset = 1; hasBandAbove && offset < count; ++offset)
-            {
-                step(start + offset, first - offset, first + offset);
-            }
+            timed([&] -> void {
+                for (auto offset = 1; hasBandAbove && offset < count; ++offset)
+                {
+                    step(start + offset, first - offset, first + offset);
+                }
+            });
 
             phaseDone.arrive_and_wait();
         }
+
+        busySeconds.at(static_cast<std::size_t>(thread)) =
+            std::chrono::duration<double>(busy).count();
     };
 
     {
@@ -156,6 +276,11 @@ auto CpuEngine::advance(
         {
             threads.emplace_back(run, thread);
         }
+    }
+
+    if (options_.sizesBandsBySpeed)
+    {
+        updateBandSpeeds(borders, busySeconds);
     }
 
     current_ = (current_ + static_cast<std::size_t>(generations)) % 2;

@@ -67,13 +67,26 @@ auto createEntries() -> std::vector<Entry>
 
         for (const auto& [name, create] : options)
         {
-            entries.push_back({
-                .name = name,
-                .width = width,
-                .height = height,
-                .engine = create(start),
-                .speeds = {},
-            });
+            try
+            {
+                auto engine = create(start);
+
+                const auto generations = Benchmark::generationsPerRun(*engine, secondsPerRun);
+
+                entries.push_back({
+                    .name = name,
+                    .width = width,
+                    .height = height,
+                    .engine = std::move(engine),
+                    .generations = generations,
+                    .speeds = {},
+                });
+            }
+            catch (const std::exception& exception)
+            {
+                std::cerr << "Skipping " << name << " on " << width << 'x' << height << ": "
+                          << exception.what() << '\n';
+            }
         }
     }
 
@@ -86,10 +99,10 @@ auto measure(
 {
     std::vector<Entry*> order;
 
+    order.reserve(entries.size());
+
     for (auto& entry : entries)
     {
-        entry.generations = Benchmark::generationsPerRun(*entry.engine, secondsPerRun);
-
         order.push_back(&entry);
     }
 

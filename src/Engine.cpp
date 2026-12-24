@@ -4,7 +4,6 @@
 #include "Life/CpuKernel.hpp"
 #include "Life/GpuEngine.hpp"
 #include "Life/Grid.hpp"
-#include "Life/System.hpp"
 
 #include <memory>
 #include <utility>
@@ -17,8 +16,6 @@ auto availableEngines() -> std::vector<EngineOption>
 {
     std::vector<EngineOption> options;
 
-    const auto threadCount = static_cast<int>(physicalCores().size());
-
     for (const auto& [name, kernel] :
          {std::pair{"CPU AVX-512", CpuKernel::BitsAvx512},
           std::pair{"CPU AVX2", CpuKernel::BitsAvx2},
@@ -27,11 +24,8 @@ auto availableEngines() -> std::vector<EngineOption>
         if (isSupported(kernel))
         {
             options.push_back(
-                {.name = name,
-                 .create = [kernel, threadCount](const Grid& grid) -> std::unique_ptr<Engine> {
-                     return std::make_unique<CpuEngine>(
-                         grid, CpuOptions{.kernel = kernel, .threadCount = threadCount}
-                     );
+                {.name = name, .create = [kernel](const Grid& grid) -> std::unique_ptr<Engine> {
+                     return std::make_unique<CpuEngine>(grid, allCoreOptions(kernel));
                  }}
             );
         }

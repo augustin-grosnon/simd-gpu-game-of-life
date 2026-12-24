@@ -12,8 +12,11 @@
 #else
 #include <format>
 #include <fstream>
+#include <map>
+#include <ranges>
 #include <sched.h>
 #include <set>
+#include <sstream>
 #endif
 
 #if defined(_WIN32) && (defined(__x86_64__) || defined(_M_X64))
@@ -56,6 +59,30 @@ auto withoutTrademarks(
     }
 
     return trimmed(name);
+}
+
+auto performanceFirst(
+    std::vector<Core> cores
+) -> std::vector<Core>
+{
+    std::ranges::stable_partition(cores, [](const Core& core) -> bool {
+        return !core.isEfficiency;
+    });
+
+    return cores;
+}
+
+auto countCores(
+    SystemInfo& info
+) -> void
+{
+    const auto cores = physicalCores();
+
+    info.logicalProcessors = static_cast<int>(std::thread::hardware_concurrency());
+
+    info.physicalCores = static_cast<int>(cores.size());
+
+    info.efficiencyCores = static_cast<int>(std::ranges::count_if(cores, &Core::isEfficiency));
 }
 
 #if defined(_WIN32) && (defined(__x86_64__) || defined(_M_X64))
@@ -122,9 +149,11 @@ auto forEachRecord(
 
 } // namespace
 
-auto physicalCores() -> std::vector<int>
+auto physicalCores() -> std::vector<Core>
 {
-    std::vector<int> cores;
+    std::vector<Core> cores;
+
+    std::vector<int> classes;
 
     forEachRecord(
         RelationProcessorCore, [&](const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX& record) {
@@ -134,7 +163,9 @@ auto physicalCores() -> std::vector<int>
             {
                 if ((group.Mask >> bit) & 1U)
                 {
-                    cores.push_back(group.Group * 64 + bit);
+                    cores.push_back({.processor = group.Group * 64 + bit});
+
+                    classes.push_back(record.Processor.EfficiencyClass);
 
                     break;
                 }
@@ -144,10 +175,17 @@ auto physicalCores() -> std::vector<int>
 
     if (cores.empty())
     {
-        cores.push_back(0);
+        return {Core{}};
     }
 
-    return cores;
+    const auto fastestClass = std::ranges::max(classes);
+
+    for (auto position = std::size_t{}; position < cores.size(); ++position)
+    {
+        cores.at(position).isEfficiency = classes.at(position) < fastestClass;
+    }
+
+    return performanceFirst(cores);
 }
 
 auto pinCurrentThread(
@@ -178,9 +216,7 @@ auto systemInfo() -> SystemInfo
     }
 #endif
 
-    info.logicalProcessors = static_cast<int>(std::thread::hardware_concurrency());
-
-    info.physicalCores = static_cast<int>(physicalCores().size());
+    countCores(info);
 
     forEachRecord(RelationCache, [&](const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX& record) {
         const auto& cache = record.Cache;
@@ -245,9 +281,88 @@ auto parseSize(
     }
 }
 
+auto parseList(
+    const std::string& text
+) -> std::set<int>
+{
+    std::set<int> processors;
+
+    std::istringstream ranges(text);
+
+    for (std::string range; std::getline(ranges, range, ',');)
+    {
+        const auto dash = range.find('-');
+
+        const auto first = std::stoi(range);
+
+        const auto last = dash == std::string::npos ? first : std::stoi(range.substr(dash + 1));
+
+        for (auto processor = first; processor <= last; ++processor)
+        {
+            processors.insert(processor);
+        }
+    }
+
+    return processors;
+}
+
+auto efficiencyProcessors(
+    const std::vector<Core>& cores
+) -> std::set<int>
+{
+    auto listed = parseList(readLine("/sys/devices/cpu_atom/cpus"));
+
+    listed.merge(parseList(readLine("/sys/devices/cpu_lowpower/cpus")));
+
+    if (!listed.empty())
+    {
+        return listed;
+    }
+
+    // * preferred cores of a uniform CPU can be up to 10% faster than the others.
+    constexpr auto slowestPerformanceCore = 0.75;
+
+    for (const auto* file : {"cpu_capacity", "cpufreq/cpuinfo_max_freq"})
+    {
+        std::map<int, double> speeds;
+
+        for (const auto& core : cores)
+        {
+            const auto speed =
+                readLine(std::format("/sys/devices/system/cpu/cpu{}/{}", core.processor, file));
+
+            if (!speed.empty())
+            {
+                speeds[core.processor] = std::stod(speed);
+            }
+        }
+
+        if (speeds.empty() || speeds.size() < cores.size())
+        {
+            continue;
+        }
+
+        const auto fastest = std::ranges::max(speeds | std::views::values);
+
+        std::set<int> slow;
+
+        for (const auto& [processor, speed] : speeds)
+        {
+            if (speed < slowestPerformanceCore * fastest)
+            {
+                slow.insert(processor);
+            }
+        }
+
+        return slow;
+    }
+
+    return {};
+}
+
 } // namespace
 
-auto physicalCores() -> std::vector<int>
+auto physicalCores() -> std::vector<Core>
 {
     cpu_set_t allowed;
 
@@ -257,7 +372,7 @@ auto physicalCores() -> std::vector<int>
 
     std::set<std::string> seen;
 
-    std::vector<int> cores;
+    std::vector<Core> cores;
 
     for (auto cpu = 0; cpu < CPU_SETSIZE; ++cpu)
     {
@@ -277,11 +392,18 @@ auto physicalCores() -> std::vector<int>
 
         if (seen.insert(siblings).second)
         {
-            cores.push_back(cpu);
+            cores.push_back({.processor = cpu});
         }
     }
 
-    return cores;
+    const auto efficiency = efficiencyProcessors(cores);
+
+    for (auto& core : cores)
+    {
+        core.isEfficiency = efficiency.contains(core.processor);
+    }
+
+    return performanceFirst(cores);
 }
 
 auto pinCurrentThread(
@@ -317,13 +439,14 @@ auto systemInfo() -> SystemInfo
         }
     }
 
-    info.logicalProcessors = static_cast<int>(std::thread::hardware_concurrency());
+    countCores(info);
 
-    info.physicalCores = static_cast<int>(physicalCores().size());
+    const auto firstCore = physicalCores().front().processor;
 
     for (auto index = 0; index < 8; ++index)
     {
-        const auto folder = std::format("/sys/devices/system/cpu/cpu0/cache/index{}/", index);
+        const auto folder =
+            std::format("/sys/devices/system/cpu/cpu{}/cache/index{}/", firstCore, index);
 
         const auto level = readLine(folder + "level");
 

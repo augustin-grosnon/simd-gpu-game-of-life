@@ -98,6 +98,7 @@ auto printSystem(
     std::println(R"(    "cpu": "{}",)", escaped(system.cpu));
     std::println(R"(    "logicalProcessors": {},)", system.logicalProcessors);
     std::println(R"(    "physicalCores": {},)", system.physicalCores);
+    std::println(R"(    "efficiencyCores": {},)", system.efficiencyCores);
     std::println(R"(    "l1dBytes": {},)", system.l1dBytes);
     std::println(R"(    "l2Bytes": {},)", system.l2Bytes);
     std::println(R"(    "l3Bytes": {},)", system.l3Bytes);
