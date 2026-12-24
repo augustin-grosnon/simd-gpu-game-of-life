@@ -4,6 +4,7 @@
     "cpu": "11th Gen Intel Core i5-1135G7 @ 2.40GHz",
     "logicalProcessors": 8,
     "physicalCores": 4,
+    "efficiencyCores": 0,
     "l1dBytes": 49152,
     "l2Bytes": 1310720,
     "l3Bytes": 8388608,
@@ -28,18 +29,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 886.414,
+              "minimum": 741.186,
+              "maximum": 969.893
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 264.967,
-              "minimum": 225.312,
-              "maximum": 299.786
+              "median": 168.923,
+              "minimum": 124.188,
+              "maximum": 183.234
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 32.341,
+              "minimum": 32.291,
+              "maximum": 32.523
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 8.115,
+              "minimum": 7.834,
+              "maximum": 8.123
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 1.747,
+              "minimum": 1.742,
+              "maximum": 1.75
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 0.633,
-              "minimum": 0.613,
-              "maximum": 0.652
+              "median": 0.437,
+              "minimum": 0.437,
+              "maximum": 0.438
             }
           ]
         },
@@ -48,18 +77,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1950.64,
+              "minimum": 1902.177,
+              "maximum": 1953.253
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 689.322,
-              "minimum": 661.476,
-              "maximum": 720.89
+              "median": 485.465,
+              "minimum": 479.196,
+              "maximum": 487.128
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 121.302,
+              "minimum": 110.713,
+              "maximum": 121.692
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 30.248,
+              "minimum": 30.219,
+              "maximum": 30.382
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 7.214,
+              "minimum": 7.171,
+              "maximum": 7.216
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 2.549,
-              "minimum": 2.488,
-              "maximum": 2.63
+              "median": 1.805,
+              "minimum": 1.788,
+              "maximum": 1.807
             }
           ]
         },
@@ -68,18 +125,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 35801.719,
+              "minimum": 35738.374,
+              "maximum": 35897.61
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 13245.568,
-              "minimum": 12474.081,
-              "maximum": 13627.157
+              "median": 9137.626,
+              "minimum": 8940.822,
+              "maximum": 9161.639
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 2291.658,
+              "minimum": 2263.902,
+              "maximum": 2302.895
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 576.751,
+              "minimum": 570.156,
+              "maximum": 578.078
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 144.846,
+              "minimum": 135.364,
+              "maximum": 145.711
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 50.726,
-              "minimum": 48.709,
-              "maximum": 52.397
+              "median": 34.994,
+              "minimum": 34.89,
+              "maximum": 35.188
             }
           ]
         },
@@ -88,18 +173,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 111281.911,
+              "minimum": 109614.517,
+              "maximum": 111573.289
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 46433.16,
-              "minimum": 45383.981,
-              "maximum": 48972.699
+              "median": 33305.227,
+              "minimum": 29500.168,
+              "maximum": 33353.264
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 9303.2,
+              "minimum": 9162.42,
+              "maximum": 9355.082
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 2397.585,
+              "minimum": 2374.373,
+              "maximum": 2432.858
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 575.602,
+              "minimum": 566.968,
+              "maximum": 583.266
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 190.462,
-              "minimum": 186.826,
-              "maximum": 202.362
+              "median": 146.952,
+              "minimum": 145.058,
+              "maximum": 147.999
             }
           ]
         },
@@ -108,18 +221,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 277078.74,
+              "minimum": 275133.836,
+              "maximum": 278211.851
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 94832.528,
-              "minimum": 78827.121,
-              "maximum": 100827.784
+              "median": 74512.815,
+              "minimum": 73063.543,
+              "maximum": 74689.827
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 18611.904,
+              "minimum": 18188.608,
+              "maximum": 18727.658
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 4572.489,
+              "minimum": 4531.798,
+              "maximum": 4593.861
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 908.342,
+              "minimum": 892.609,
+              "maximum": 926.822
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 254.194,
-              "minimum": 238.477,
-              "maximum": 261.814
+              "median": 214.846,
+              "minimum": 204.768,
+              "maximum": 218.525
             }
           ]
         },
@@ -128,18 +269,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 322490.885,
+              "minimum": 313042.383,
+              "maximum": 323590.539
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 118247.981,
-              "minimum": 113845.746,
-              "maximum": 132665.856
+              "median": 96200.405,
+              "minimum": 95563.032,
+              "maximum": 96347.127
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 24047.57,
+              "minimum": 23838.725,
+              "maximum": 24174.321
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 5657.123,
+              "minimum": 5254.445,
+              "maximum": 6078.386
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 999.106,
+              "minimum": 952.763,
+              "maximum": 1033.258
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 267.363,
-              "minimum": 257.581,
-              "maximum": 275.415
+              "median": 231.564,
+              "minimum": 227.518,
+              "maximum": 236.293
             }
           ]
         },
@@ -148,18 +317,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 322106.686,
+              "minimum": 321730.521,
+              "maximum": 324337.052
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 117650.45,
-              "minimum": 113062.29,
-              "maximum": 132054.636
+              "median": 100383.355,
+              "minimum": 100161.743,
+              "maximum": 100536.263
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 25831.083,
+              "minimum": 21903.975,
+              "maximum": 26566.174
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 5854.525,
+              "minimum": 5806.473,
+              "maximum": 6425.486
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 1025.211,
+              "minimum": 990.945,
+              "maximum": 1065.268
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 277.332,
-              "minimum": 255.61,
-              "maximum": 282.876
+              "median": 237.384,
+              "minimum": 233.865,
+              "maximum": 241.964
             }
           ]
         },
@@ -168,18 +365,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 846854.081,
+              "minimum": 832094.175,
+              "maximum": 867871.843
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 370908.209,
-              "minimum": 340349.109,
-              "maximum": 433918.767
+              "median": 327362.6,
+              "minimum": 318059.139,
+              "maximum": 329084.765
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 99046.495,
+              "minimum": 97938.179,
+              "maximum": 99827.755
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 27797.358,
+              "minimum": 26483.398,
+              "maximum": 28330.778
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 3037.255,
+              "minimum": 2946.172,
+              "maximum": 3069.801
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 597.617,
-              "minimum": 578.966,
-              "maximum": 608.82
+              "median": 604.235,
+              "minimum": 558.158,
+              "maximum": 609.122
             }
           ]
         },
@@ -188,18 +413,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         }
@@ -215,18 +468,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 250578.945,
+              "minimum": 239358.343,
+              "maximum": 252002.589
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 83436.654,
-              "minimum": 74138.768,
-              "maximum": 89206.627
+              "median": 64055.218,
+              "minimum": 60979.395,
+              "maximum": 70502.004
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 14324.365,
+              "minimum": 13273.054,
+              "maximum": 14527.733
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 3371.822,
+              "minimum": 3320.596,
+              "maximum": 3381.594
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 716.294,
+              "minimum": 707.394,
+              "maximum": 720.991
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 196.118,
-              "minimum": 148.548,
-              "maximum": 202.624
+              "median": 161.213,
+              "minimum": 160.717,
+              "maximum": 161.713
             }
           ]
         },
@@ -235,18 +516,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         }
@@ -262,18 +571,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 123946.851,
+              "minimum": 121444.303,
+              "maximum": 124255.268
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 45253.524,
-              "minimum": 37058.625,
-              "maximum": 46245.421
+              "median": 33847.239,
+              "minimum": 31593.205,
+              "maximum": 34075.963
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 8781.698,
+              "minimum": 8623.626,
+              "maximum": 8847.285
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 2272.125,
+              "minimum": 2219.657,
+              "maximum": 2281.907
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 577.588,
+              "minimum": 565.806,
+              "maximum": 578.771
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 184.431,
-              "minimum": 172.273,
-              "maximum": 189.34
+              "median": 142.324,
+              "minimum": 138.474,
+              "maximum": 142.386
             }
           ]
         },
@@ -282,18 +619,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 386288.871,
+              "minimum": 374815.168,
+              "maximum": 387156.478
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 163396.16,
-              "minimum": 151217.458,
-              "maximum": 169980.159
+              "median": 125067.561,
+              "minimum": 123718.37,
+              "maximum": 125443.648
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 36738.414,
+              "minimum": 35828.943,
+              "maximum": 36898.896
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 9526.432,
+              "minimum": 8783.159,
+              "maximum": 9757.553
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 2458.083,
+              "minimum": 2421.009,
+              "maximum": 2466.949
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 768.481,
-              "minimum": 723.221,
-              "maximum": 835.826
+              "median": 621.797,
+              "minimum": 543.368,
+              "maximum": 625.476
             }
           ]
         },
@@ -302,18 +667,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         }
@@ -329,18 +722,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 829381.471,
+              "minimum": 809227.263,
+              "maximum": 832769.326
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 333024.994,
-              "minimum": 315297.577,
-              "maximum": 358561.892
+              "median": 283432.938,
+              "minimum": 277002.228,
+              "maximum": 284000.838
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 78450.117,
+              "minimum": 76685.051,
+              "maximum": 78556.382
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 20719.148,
+              "minimum": 20044.899,
+              "maximum": 20754.911
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5160.304,
+              "minimum": 5054.786,
+              "maximum": 5197.396
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1403.467,
-              "minimum": 947.602,
-              "maximum": 1576.15
+              "median": 1253.067,
+              "minimum": 1238.392,
+              "maximum": 1260.268
             }
           ]
         },
@@ -349,18 +770,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         }
@@ -376,18 +825,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1007117.616,
+              "minimum": 982111.72,
+              "maximum": 1012930.965
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 441999.087,
-              "minimum": 399962.896,
-              "maximum": 480246.66
+              "median": 388899.374,
+              "minimum": 377892.165,
+              "maximum": 390576.537
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 112130.916,
+              "minimum": 95541.61,
+              "maximum": 112877.742
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 30261.141,
+              "minimum": 25828.398,
+              "maximum": 30322.528
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 7352.68,
+              "minimum": 7164.98,
+              "maximum": 7385.398
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1682.086,
-              "minimum": 1586.243,
-              "maximum": 1904.803
+              "median": 1541.168,
+              "minimum": 1514.375,
+              "maximum": 1544.669
             }
           ]
         },
@@ -396,18 +873,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         }
@@ -423,18 +928,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 394030.912,
+              "minimum": 389879.3,
+              "maximum": 395761.329
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 146468.418,
-              "minimum": 139771.219,
-              "maximum": 153945.603
+              "median": 122674.964,
+              "minimum": 119730.077,
+              "maximum": 126013.595
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 31100.482,
+              "minimum": 31036.153,
+              "maximum": 34245.128
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 8926.291,
+              "minimum": 8713.02,
+              "maximum": 8976.768
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 2152.345,
+              "minimum": 2115.101,
+              "maximum": 2159.552
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 523.809,
-              "minimum": 498.428,
-              "maximum": 577.871
+              "median": 415.605,
+              "minimum": 410.822,
+              "maximum": 416.987
             }
           ]
         },
@@ -443,18 +976,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 651786.633,
+              "minimum": 647234.458,
+              "maximum": 655734.211
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 265073.364,
-              "minimum": 246432.537,
-              "maximum": 294281.477
+              "median": 226203.254,
+              "minimum": 219835.485,
+              "maximum": 228171.948
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 65841.713,
+              "minimum": 60467.133,
+              "maximum": 67499.925
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 17872.041,
+              "minimum": 17439.104,
+              "maximum": 17955.205
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 4300.032,
+              "minimum": 4173.083,
+              "maximum": 4322.019
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 998.493,
-              "minimum": 961.944,
-              "maximum": 1123.281
+              "median": 825.226,
+              "minimum": 727.907,
+              "maximum": 831.725
             }
           ]
         },
@@ -463,18 +1024,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         }
@@ -490,18 +1079,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1019280.538,
+              "minimum": 752430.991,
+              "maximum": 1049757.059
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 363095.485,
-              "minimum": 268309.214,
-              "maximum": 524751.653
+              "median": 426314.21,
+              "minimum": 383242.572,
+              "maximum": 429470.96
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 123161.828,
+              "minimum": 79706.618,
+              "maximum": 130459.837
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35330.293,
+              "minimum": 27462.56,
+              "maximum": 35570.446
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8441.562,
+              "minimum": 6306.558,
+              "maximum": 8561.188
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1814.61,
-              "minimum": 1639.824,
-              "maximum": 2110.572
+              "median": 1649.204,
+              "minimum": 1619.788,
+              "maximum": 1658.874
             }
           ]
         },
@@ -510,18 +1127,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         }
@@ -537,18 +1182,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 846854.081,
+              "minimum": 832094.175,
+              "maximum": 867871.843
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 370908.209,
-              "minimum": 340349.109,
-              "maximum": 433918.767
+              "median": 327362.6,
+              "minimum": 318059.139,
+              "maximum": 329084.765
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 99046.495,
+              "minimum": 97938.179,
+              "maximum": 99827.755
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 27797.358,
+              "minimum": 26483.398,
+              "maximum": 28330.778
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 3037.255,
+              "minimum": 2946.172,
+              "maximum": 3069.801
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 597.617,
-              "minimum": 578.966,
-              "maximum": 608.82
+              "median": 604.235,
+              "minimum": 558.158,
+              "maximum": 609.122
             }
           ]
         },
@@ -557,18 +1230,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 825233.221,
+              "minimum": 811452.928,
+              "maximum": 834366.787
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 373984.937,
-              "minimum": 339155.155,
-              "maximum": 419602.251
+              "median": 323274.484,
+              "minimum": 314205.391,
+              "maximum": 327821.077
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 112945.326,
+              "minimum": 103561.424,
+              "maximum": 115638.201
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 28424.797,
+              "minimum": 25834.319,
+              "maximum": 30310.262
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 4233.601,
+              "minimum": 4063.26,
+              "maximum": 4361.721
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 888.048,
-              "minimum": 878.128,
-              "maximum": 894.785
+              "median": 879.892,
+              "minimum": 851.256,
+              "maximum": 886.917
             }
           ]
         },
@@ -577,18 +1278,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1019194.984,
+              "minimum": 994050.373,
+              "maximum": 1040158.327
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 401051.55,
-              "minimum": 373743.905,
-              "maximum": 487655.959
+              "median": 354376.683,
+              "minimum": 346785.428,
+              "maximum": 359386.79
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 102771.071,
+              "minimum": 100569.909,
+              "maximum": 105507.217
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 32415.501,
+              "minimum": 27702.506,
+              "maximum": 32882.094
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 6392.713,
+              "minimum": 6301.707,
+              "maximum": 6493.385
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1436.605,
-              "minimum": 1306.606,
-              "maximum": 1479.558
+              "median": 1342.986,
+              "minimum": 1278.308,
+              "maximum": 1349.49
             }
           ]
         },
@@ -597,18 +1326,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1049958.572,
+              "minimum": 842224.386,
+              "maximum": 1092594.042
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 413609.653,
-              "minimum": 383910.101,
-              "maximum": 456248.874
+              "median": 343117.709,
+              "minimum": 335444.608,
+              "maximum": 348540.089
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 113138.369,
+              "minimum": 109714.181,
+              "maximum": 114555.302
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 33857.187,
+              "minimum": 30260.821,
+              "maximum": 34615.142
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 7591.807,
+              "minimum": 7298.081,
+              "maximum": 7683.113
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1658.934,
-              "minimum": 1614.309,
-              "maximum": 1794.608
+              "median": 1523.792,
+              "minimum": 1383.174,
+              "maximum": 1536.461
             }
           ]
         },
@@ -617,18 +1374,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 884079.745,
+              "minimum": 772160.484,
+              "maximum": 910408.645
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 431458.991,
-              "minimum": 400892.763,
-              "maximum": 473106.924
+              "median": 396192.213,
+              "minimum": 374604.882,
+              "maximum": 398311.422
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 116440.965,
+              "minimum": 111603.16,
+              "maximum": 118354.641
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35361.159,
+              "minimum": 28112.584,
+              "maximum": 35540.897
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8209.716,
+              "minimum": 7942.902,
+              "maximum": 8294.94
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1747.456,
-              "minimum": 1582.312,
-              "maximum": 1998.665
+              "median": 1608.12,
+              "minimum": 1560.057,
+              "maximum": 1618.936
             }
           ]
         },
@@ -637,18 +1422,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         },
@@ -657,18 +1470,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1129538.518,
+              "minimum": 1115713.912,
+              "maximum": 1140222.679
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 453539.068,
-              "minimum": 410143.264,
-              "maximum": 513654.845
+              "median": 424529.285,
+              "minimum": 351584.229,
+              "maximum": 427422.414
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 125015.118,
+              "minimum": 122682.88,
+              "maximum": 125705.33
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 34389.479,
+              "minimum": 29032.586,
+              "maximum": 34904.998
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8527.316,
+              "minimum": 8385.969,
+              "maximum": 8625.131
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1846.07,
-              "minimum": 1718.469,
-              "maximum": 2101.588
+              "median": 1664.183,
+              "minimum": 1642.116,
+              "maximum": 1673.522
             }
           ]
         }
@@ -684,18 +1525,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 790031.878,
+              "minimum": 737707.279,
+              "maximum": 793564.011
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 368760.755,
-              "minimum": 342469.872,
-              "maximum": 386833.347
+              "median": 328897.821,
+              "minimum": 297113.016,
+              "maximum": 330211.272
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 109636.586,
+              "minimum": 98386.364,
+              "maximum": 111681.855
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 31670.276,
+              "minimum": 26199.991,
+              "maximum": 31798.854
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 7836.303,
+              "minimum": 7554.616,
+              "maximum": 7878.227
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1928.624,
-              "minimum": 1811.408,
-              "maximum": 2186.493
+              "median": 1746.152,
+              "minimum": 1707.958,
+              "maximum": 1751.426
             }
           ]
         },
@@ -704,18 +1573,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1054941.73,
+              "minimum": 923828.293,
+              "maximum": 1061403.624
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 473690.854,
-              "minimum": 441515.756,
-              "maximum": 540364.06
+              "median": 428090.554,
+              "minimum": 413357.877,
+              "maximum": 430221.668
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 124436.672,
+              "minimum": 117837.284,
+              "maximum": 130562.828
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 35405.378,
+              "minimum": 34452.248,
+              "maximum": 35565.433
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 8404.047,
+              "minimum": 7336.442,
+              "maximum": 8532.446
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1811.036,
-              "minimum": 1730.225,
-              "maximum": 2013.677
+              "median": 1651.639,
+              "minimum": 1617.975,
+              "maximum": 1660.759
             }
           ]
         },
@@ -724,18 +1621,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1185713.067,
+              "minimum": 1156754.915,
+              "maximum": 1196910.831
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 470072.336,
-              "minimum": 423005.053,
-              "maximum": 520941.516
+              "median": 455160.582,
+              "minimum": 445062.374,
+              "maximum": 459255.58
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 135463.415,
+              "minimum": 127489.579,
+              "maximum": 135877.187
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 31137.613,
+              "minimum": 30086.6,
+              "maximum": 31210.538
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 7307.445,
+              "minimum": 7194.638,
+              "maximum": 7466.46
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1857.469,
-              "minimum": 1696.481,
-              "maximum": 2041.133
+              "median": 1662.928,
+              "minimum": 1635.174,
+              "maximum": 1683.101
             }
           ]
         },
@@ -744,18 +1669,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1215667.838,
+              "minimum": 1091128.701,
+              "maximum": 1220579.458
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 422076.025,
-              "minimum": 401113.172,
-              "maximum": 488925.103
+              "median": 388015.612,
+              "minimum": 381015.253,
+              "maximum": 389494.467
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 115507.813,
+              "minimum": 112083.943,
+              "maximum": 119482.441
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 31170.393,
+              "minimum": 27662.672,
+              "maximum": 31501.921
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 7248.518,
+              "minimum": 7106.537,
+              "maximum": 7296.261
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1768.158,
-              "minimum": 1684.554,
-              "maximum": 2027.393
+              "median": 1637.88,
+              "minimum": 1591.531,
+              "maximum": 1656.334
             }
           ]
         },
@@ -764,18 +1717,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 1209732.604,
+              "minimum": 1171521.181,
+              "maximum": 1219660.726
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 414001.999,
-              "minimum": 379962.918,
-              "maximum": 502369.931
+              "median": 388937.9,
+              "minimum": 375311.342,
+              "maximum": 389583.933
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 115080.915,
+              "minimum": 112385.729,
+              "maximum": 119587.024
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 30747.168,
+              "minimum": 28034.522,
+              "maximum": 31054.361
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5863.113,
+              "minimum": 5023.642,
+              "maximum": 6087.324
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 778.468,
-              "minimum": 738.923,
-              "maximum": 790.336
+              "median": 779.613,
+              "minimum": 774.569,
+              "maximum": 787.137
             }
           ]
         }
@@ -791,18 +1772,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 45859.55,
+              "minimum": 45414.608,
+              "maximum": 46161.464
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 34279.368,
-              "minimum": 32872.974,
-              "maximum": 35258.482
+              "median": 36908.264,
+              "minimum": 36267.197,
+              "maximum": 36951.873
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 16401.847,
+              "minimum": 16310.988,
+              "maximum": 16439.654
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 6021.281,
+              "minimum": 6014.609,
+              "maximum": 6028.214
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 1371.363,
+              "minimum": 1363.356,
+              "maximum": 1373.294
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 183.932,
-              "minimum": 165.319,
-              "maximum": 187.804
+              "median": 185.102,
+              "minimum": 183.796,
+              "maximum": 185.586
             }
           ]
         },
@@ -811,18 +1820,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 89193.233,
+              "minimum": 88182.327,
+              "maximum": 89335.675
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 64257.37,
-              "minimum": 62575.613,
-              "maximum": 65943.828
+              "median": 68277.145,
+              "minimum": 67484.945,
+              "maximum": 68446.175
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 30511.927,
+              "minimum": 30433.724,
+              "maximum": 30537.104
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 11441.373,
+              "minimum": 11419.774,
+              "maximum": 11453.734
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 2670.514,
+              "minimum": 2652.414,
+              "maximum": 2681.325
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 369.848,
-              "minimum": 339.775,
-              "maximum": 375.824
+              "median": 367.505,
+              "minimum": 366.021,
+              "maximum": 367.918
             }
           ]
         },
@@ -831,18 +1868,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 148599.951,
+              "minimum": 146939.87,
+              "maximum": 148941.576
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 106554.919,
-              "minimum": 101576.957,
-              "maximum": 110090.357
+              "median": 114628.955,
+              "minimum": 113689.532,
+              "maximum": 114990.787
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 46584.362,
+              "minimum": 46352.554,
+              "maximum": 46748.589
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 17697.912,
+              "minimum": 17676.829,
+              "maximum": 17724.254
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 4456.094,
+              "minimum": 4408.655,
+              "maximum": 4461.189
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 722.411,
-              "minimum": 685.332,
-              "maximum": 733.226
+              "median": 721.758,
+              "minimum": 716.428,
+              "maximum": 723.411
             }
           ]
         },
@@ -851,18 +1916,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 245232.519,
+              "minimum": 242646.253,
+              "maximum": 246179.882
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 150697.301,
-              "minimum": 146251.008,
-              "maximum": 156122.298
+              "median": 158333.365,
+              "minimum": 156102.138,
+              "maximum": 158609.711
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 63291.624,
+              "minimum": 62602.079,
+              "maximum": 63439.779
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 20906.082,
+              "minimum": 20890.5,
+              "maximum": 20921.676
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5708.749,
+              "minimum": 5695.014,
+              "maximum": 5717.222
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1216.928,
-              "minimum": 1183.954,
-              "maximum": 1232.213
+              "median": 1221.277,
+              "minimum": 1207.56,
+              "maximum": 1223.738
             }
           ]
         },
@@ -871,18 +1964,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 338630.772,
+              "minimum": 336326.52,
+              "maximum": 339252.738
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 186785.044,
-              "minimum": 175622.341,
-              "maximum": 193275.047
+              "median": 194454.641,
+              "minimum": 192744.887,
+              "maximum": 194648.6
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 72836.272,
+              "minimum": 72697.161,
+              "maximum": 72923.64
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 22580.659,
+              "minimum": 22521.009,
+              "maximum": 22595.2
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5856.12,
+              "minimum": 5837.837,
+              "maximum": 5860.112
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1471.144,
-              "minimum": 1423.888,
-              "maximum": 1497.684
+              "median": 1502.422,
+              "minimum": 1497.154,
+              "maximum": 1504.336
             }
           ]
         },
@@ -891,18 +2012,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 430458.774,
+              "minimum": 428834.943,
+              "maximum": 431985.896
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 216502.651,
-              "minimum": 212389.05,
-              "maximum": 218681.19
+              "median": 221086.16,
+              "minimum": 220392.558,
+              "maximum": 221357.248
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 78586.618,
+              "minimum": 78480.093,
+              "maximum": 78643.862
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 21295.137,
+              "minimum": 21276.977,
+              "maximum": 21301.695
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5682.276,
+              "minimum": 5663.045,
+              "maximum": 5683.458
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1446.107,
-              "minimum": 1396.676,
-              "maximum": 1465.052
+              "median": 1471.935,
+              "minimum": 1467.213,
+              "maximum": 1472.551
             }
           ]
         }
@@ -918,18 +2067,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 421141.851,
+              "minimum": 417926.253,
+              "maximum": 421680.196
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 145372.67,
-              "minimum": 142370.885,
-              "maximum": 147100.832
+              "median": 149057.187,
+              "minimum": 148536.898,
+              "maximum": 149374.142
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 40400.847,
+              "minimum": 40256.138,
+              "maximum": 40413.72
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 10449.356,
+              "minimum": 10439.957,
+              "maximum": 10456.859
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 2631.059,
+              "minimum": 2615.557,
+              "maximum": 2632.968
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 651.597,
-              "minimum": 639.036,
-              "maximum": 657.366
+              "median": 660.023,
+              "minimum": 654.92,
+              "maximum": 660.42
             }
           ]
         },
@@ -938,18 +2115,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 482887.523,
+              "minimum": 478795.486,
+              "maximum": 486576.842
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 210108.26,
-              "minimum": 201503.065,
-              "maximum": 214593.006
+              "median": 215595.771,
+              "minimum": 214119.943,
+              "maximum": 215745.552
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 65222.933,
+              "minimum": 65171.557,
+              "maximum": 65247.499
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 17274.936,
+              "minimum": 17195.063,
+              "maximum": 17281.953
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 4471.969,
+              "minimum": 4457.003,
+              "maximum": 4473.921
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1098.952,
-              "minimum": 1066.591,
-              "maximum": 1117.794
+              "median": 1123.794,
+              "minimum": 1116.931,
+              "maximum": 1124.293
             }
           ]
         },
@@ -958,18 +2163,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 430458.774,
+              "minimum": 428834.943,
+              "maximum": 431985.896
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 216502.651,
-              "minimum": 212389.05,
-              "maximum": 218681.19
+              "median": 221086.16,
+              "minimum": 220392.558,
+              "maximum": 221357.248
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 78586.618,
+              "minimum": 78480.093,
+              "maximum": 78643.862
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 21295.137,
+              "minimum": 21276.977,
+              "maximum": 21301.695
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5682.276,
+              "minimum": 5663.045,
+              "maximum": 5683.458
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1446.107,
-              "minimum": 1396.676,
-              "maximum": 1465.052
+              "median": 1471.935,
+              "minimum": 1467.213,
+              "maximum": 1472.551
             }
           ]
         },
@@ -978,18 +2211,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 234132.014,
+              "minimum": 232573.356,
+              "maximum": 234554.096
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 134200.916,
-              "minimum": 132117.928,
-              "maximum": 136630.228
+              "median": 137502.97,
+              "minimum": 137173.995,
+              "maximum": 137576.593
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 62449.281,
+              "minimum": 62401.739,
+              "maximum": 62524.095
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 21253.496,
+              "minimum": 21156.555,
+              "maximum": 21266.613
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 6028.188,
+              "minimum": 6026.058,
+              "maximum": 6032.187
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1495.831,
-              "minimum": 1459.09,
-              "maximum": 1517.75
+              "median": 1534.247,
+              "minimum": 1527.685,
+              "maximum": 1535.385
             }
           ]
         }
@@ -1005,18 +2266,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 408978.764,
+              "minimum": 404584.387,
+              "maximum": 409253.975
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 184685.325,
-              "minimum": 178027.301,
-              "maximum": 187486.413
+              "median": 188345.597,
+              "minimum": 187992.636,
+              "maximum": 188598.618
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 63798.893,
+              "minimum": 63721.682,
+              "maximum": 63841.577
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 16558.445,
+              "minimum": 16504.101,
+              "maximum": 16562.319
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 4379.873,
+              "minimum": 4347.304,
+              "maximum": 4381.757
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1103.367,
-              "minimum": 1066.899,
-              "maximum": 1111.871
+              "median": 1124.987,
+              "minimum": 1121.613,
+              "maximum": 1125.746
             }
           ]
         },
@@ -1025,18 +2314,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 433356.368,
+              "minimum": 430094.584,
+              "maximum": 433880.959
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 207026.348,
-              "minimum": 201422.755,
-              "maximum": 211970.926
+              "median": 214499.063,
+              "minimum": 213722.491,
+              "maximum": 214608.461
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 72305.644,
+              "minimum": 71950.253,
+              "maximum": 72353.721
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 18942.945,
+              "minimum": 18892.844,
+              "maximum": 18953.232
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5035.448,
+              "minimum": 5033.333,
+              "maximum": 5037.169
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1278.534,
-              "minimum": 1255.189,
-              "maximum": 1292.478
+              "median": 1296.573,
+              "minimum": 1291.622,
+              "maximum": 1297.167
             }
           ]
         },
@@ -1045,18 +2362,46 @@
           "isUsed": true,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 430458.774,
+              "minimum": 428834.943,
+              "maximum": 431985.896
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 216502.651,
-              "minimum": 212389.05,
-              "maximum": 218681.19
+              "median": 221086.16,
+              "minimum": 220392.558,
+              "maximum": 221357.248
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 78586.618,
+              "minimum": 78480.093,
+              "maximum": 78643.862
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 21295.137,
+              "minimum": 21276.977,
+              "maximum": 21301.695
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5682.276,
+              "minimum": 5663.045,
+              "maximum": 5683.458
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1446.107,
-              "minimum": 1396.676,
-              "maximum": 1465.052
+              "median": 1471.935,
+              "minimum": 1467.213,
+              "maximum": 1472.551
             }
           ]
         },
@@ -1065,18 +2410,46 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 278362.916,
+              "minimum": 277807.104,
+              "maximum": 278464.225
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 164675.427,
-              "minimum": 159276.599,
-              "maximum": 165835.175
+              "median": 168026.277,
+              "minimum": 167831.573,
+              "maximum": 168107.002
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 74399.402,
+              "minimum": 74102.683,
+              "maximum": 74618.138
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 21200.918,
+              "minimum": 21144.769,
+              "maximum": 21227.035
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 5733.165,
+              "minimum": 5707.296,
+              "maximum": 5739.654
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 1457.562,
-              "minimum": 1401.113,
-              "maximum": 1479.635
+              "median": 1495.381,
+              "minimum": 1489.404,
+              "maximum": 1496.36
             }
           ]
         },
@@ -1085,20 +2458,298 @@
           "isUsed": false,
           "speeds": [
             {
+              "width": 512,
+              "height": 512,
+              "median": 8391.223,
+              "minimum": 8371.535,
+              "maximum": 8397.82
+            },
+            {
               "width": 1024,
               "height": 1024,
-              "median": 7919.505,
-              "minimum": 7474.225,
-              "maximum": 8009.002
+              "median": 8037.426,
+              "minimum": 8017.312,
+              "maximum": 8059.143
+            },
+            {
+              "width": 2048,
+              "height": 2048,
+              "median": 3522.44,
+              "minimum": 2997.915,
+              "maximum": 3562.849
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "median": 898.763,
+              "minimum": 895.65,
+              "maximum": 900.621
+            },
+            {
+              "width": 8192,
+              "height": 8192,
+              "median": 235.086,
+              "minimum": 231.611,
+              "maximum": 236.649
             },
             {
               "width": 16384,
               "height": 16384,
-              "median": 60.539,
-              "minimum": 58.763,
-              "maximum": 62.542
+              "median": 60.976,
+              "minimum": 60.793,
+              "maximum": 61.146
             }
           ]
+        }
+      ]
+    }
+  ],
+  "tuning": [
+    {
+      "engine": "CPU",
+      "defaults": {
+        "threadCount": 4,
+        "generationsPerPass": 32,
+        "rowsPerTile": 16
+      },
+      "sizes": [
+        {
+          "width": 512,
+          "height": 512,
+          "settings": {
+            "threadCount": 4,
+            "generationsPerPass": 64,
+            "rowsPerTile": 256
+          },
+          "default": {
+            "median": 1034843.025,
+            "minimum": 962320.178,
+            "maximum": 1042785.369
+          },
+          "tuned": {
+            "median": 1255027.176,
+            "minimum": 1229103.414,
+            "maximum": 1286360.865
+          }
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "settings": {
+            "threadCount": 4,
+            "generationsPerPass": 32,
+            "rowsPerTile": 64
+          },
+          "default": {
+            "median": 424971.167,
+            "minimum": 416781.807,
+            "maximum": 427387.647
+          },
+          "tuned": {
+            "median": 451647.442,
+            "minimum": 436860.769,
+            "maximum": 456625.166
+          }
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "settings": {
+            "threadCount": 4,
+            "generationsPerPass": 32,
+            "rowsPerTile": 16
+          },
+          "default": {
+            "median": 129850.678,
+            "minimum": 126665.795,
+            "maximum": 130508.195
+          },
+          "tuned": {
+            "median": 129850.678,
+            "minimum": 126665.795,
+            "maximum": 130508.195
+          }
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "settings": {
+            "threadCount": 4,
+            "generationsPerPass": 32,
+            "rowsPerTile": 16
+          },
+          "default": {
+            "median": 35405.378,
+            "minimum": 34452.248,
+            "maximum": 35565.433
+          },
+          "tuned": {
+            "median": 35405.378,
+            "minimum": 34452.248,
+            "maximum": 35565.433
+          }
+        },
+        {
+          "width": 8192,
+          "height": 8192,
+          "settings": {
+            "threadCount": 4,
+            "generationsPerPass": 32,
+            "rowsPerTile": 16
+          },
+          "default": {
+            "median": 8404.047,
+            "minimum": 7336.442,
+            "maximum": 8532.446
+          },
+          "tuned": {
+            "median": 8404.047,
+            "minimum": 7336.442,
+            "maximum": 8532.446
+          }
+        },
+        {
+          "width": 16384,
+          "height": 16384,
+          "settings": {
+            "threadCount": 4,
+            "generationsPerPass": 32,
+            "rowsPerTile": 4
+          },
+          "default": {
+            "median": 1638.404,
+            "minimum": 1515.163,
+            "maximum": 1655.182
+          },
+          "tuned": {
+            "median": 1730.625,
+            "minimum": 1704.399,
+            "maximum": 1753.553
+          }
+        }
+      ]
+    },
+    {
+      "engine": "GPU",
+      "defaults": {
+        "generationsPerPass": 32,
+        "itemsPerGroup": 64,
+        "rowsPerItem": 8
+      },
+      "sizes": [
+        {
+          "width": 512,
+          "height": 512,
+          "settings": {
+            "generationsPerPass": 32,
+            "itemsPerGroup": 64,
+            "rowsPerItem": 4
+          },
+          "default": {
+            "median": 429960.131,
+            "minimum": 423864.1,
+            "maximum": 431343.887
+          },
+          "tuned": {
+            "median": 482891.713,
+            "minimum": 477914.313,
+            "maximum": 485880.509
+          }
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "settings": {
+            "generationsPerPass": 32,
+            "itemsPerGroup": 64,
+            "rowsPerItem": 8
+          },
+          "default": {
+            "median": 221086.16,
+            "minimum": 220392.558,
+            "maximum": 221357.248
+          },
+          "tuned": {
+            "median": 221086.16,
+            "minimum": 220392.558,
+            "maximum": 221357.248
+          }
+        },
+        {
+          "width": 2048,
+          "height": 2048,
+          "settings": {
+            "generationsPerPass": 32,
+            "itemsPerGroup": 64,
+            "rowsPerItem": 8
+          },
+          "default": {
+            "median": 78586.618,
+            "minimum": 78480.093,
+            "maximum": 78643.862
+          },
+          "tuned": {
+            "median": 78586.618,
+            "minimum": 78480.093,
+            "maximum": 78643.862
+          }
+        },
+        {
+          "width": 4096,
+          "height": 4096,
+          "settings": {
+            "generationsPerPass": 16,
+            "itemsPerGroup": 64,
+            "rowsPerItem": 8
+          },
+          "default": {
+            "median": 21276.275,
+            "minimum": 21203.402,
+            "maximum": 21295.758
+          },
+          "tuned": {
+            "median": 22595.891,
+            "minimum": 22432.505,
+            "maximum": 22608.439
+          }
+        },
+        {
+          "width": 8192,
+          "height": 8192,
+          "settings": {
+            "generationsPerPass": 16,
+            "itemsPerGroup": 64,
+            "rowsPerItem": 16
+          },
+          "default": {
+            "median": 5681.446,
+            "minimum": 5640.227,
+            "maximum": 5684.693
+          },
+          "tuned": {
+            "median": 5887.279,
+            "minimum": 5843.696,
+            "maximum": 5891.311
+          }
+        },
+        {
+          "width": 16384,
+          "height": 16384,
+          "settings": {
+            "generationsPerPass": 32,
+            "itemsPerGroup": 64,
+            "rowsPerItem": 16
+          },
+          "default": {
+            "median": 1472.052,
+            "minimum": 1463.52,
+            "maximum": 1472.775
+          },
+          "tuned": {
+            "median": 1534.362,
+            "minimum": 1524.54,
+            "maximum": 1535.924
+          }
         }
       ]
     }
