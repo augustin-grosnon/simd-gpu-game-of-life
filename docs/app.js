@@ -79,16 +79,23 @@ const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
 const DEVICES = window.DEVICES || [];
 let current = DEVICES.find((d) => d.benchmark && d.optimizations) || DEVICES.find((d) => d.benchmark) || DEVICES[0];
+let side = 16384;
 const dataListeners = [];
 const onData = (fn) => {
     dataListeners.push(fn);
     fn();
 };
+const update = () => dataListeners.forEach((f) => f());
+function setSide(size) {
+    side = size;
+    update();
+}
+const sizeOptions = (sizes) => sizes.map((n) => ({ v: n, t: `${n}x${n}` }));
 function devicePicker() {
     $("#device-picker").hidden = DEVICES.length < 2;
     dropdown($("#device"), DEVICES.map((d) => ({ v: d, t: d.name })), current, (device) => {
         current = device;
-        dataListeners.forEach((f) => f());
+        update();
     });
 }
 const clean = (name) => name.replace(/\(R\)|\(TM\)/g, "");
@@ -1120,8 +1127,7 @@ function pipeline() {
 }
 
 function results() {
-    let side = 4096,
-        size,
+    let size,
         unit = "gen",
         hot = null;
     let d;
@@ -1170,7 +1176,7 @@ function results() {
         const ids = Object.keys(versions).filter((id) => sides.some((n) => speedsOf(id, n).length > 1));
         if (!ids.includes(cmpVersion)) cmpVersion = ids[0];
 
-        const setCompared = dropdown($("#cmp-size"), sides.map((n) => ({ v: n, t: `${n}x${n}` })), side, setSide);
+        const setCompared = dropdown($("#cmp-size"), sizeOptions(sides), side, setSide);
         dropdown($("#cmp-version"), ids.map((id) => ({ v: id, t: versions[id] })), cmpVersion, (v) => ((cmpVersion = v), compare()));
         compare = () => {
             const shown = nearest(sides, side);
@@ -1241,15 +1247,11 @@ function results() {
         if (d) {
             const shown = d.nearest(side);
             size = d.sizes.indexOf(shown);
-            dropdown($("#r-size"), d.sizes.map((n) => ({ v: n, t: `${n}x${n}` })), shown, setSide);
+            dropdown($("#r-size"), sizeOptions(d.sizes), shown, setSide);
             bars();
             chart();
         }
         compare();
-    }
-    function setSide(n) {
-        side = n;
-        draw();
     }
     seg($("#r-unit"), [{ v: "gen", t: "Generations per second" }, { v: "cells", t: "Cells per second" }], unit, (v) => ((unit = v), draw()));
     setUpComparison();
@@ -1272,11 +1274,59 @@ const deviceWithStudy = (key) => [current, ...DEVICES].find((d) => findStudy(d, 
 
 const otherDevice = (device) => (device === current ? null : `Measured on the ${device.name}, not on the ${current.name}`);
 
+function gainChart(gains, shown) {
+    const [W, H, top, base] = [400, 150, 30, 118];
+    const step = W / gains.length;
+    const highest = Math.max(1, ...gains.map((g) => g.gain));
+    const x = (i) => step * (i + 0.5),
+        y = (gain) => base - (gain / highest) * (base - top);
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", class: "gains", role: "img", "aria-label": gains.map((g) => `${g.size}: ${timesText(g.gain)}`).join(", ") });
+    svg.append(s("line", { x1: 0, x2: W, y1: base, y2: base, stroke: css("--line") }), s("line", { x1: 0, x2: W, y1: y(1), y2: y(1), stroke: css("--line"), "stroke-dasharray": "3 3" }));
+    gains.forEach(({ size, gain }, i) => {
+        const on = size === shown;
+        svg.append(
+            s("g", { class: "column" + (on ? " on" : ""), onclick: () => setSide(size) },
+                s("rect", { x: i * step + 2, y: 0, width: step - 4, height: H }),
+                s("text", { x: x(i), y: y(gain) - 10, "text-anchor": "middle", "font-size": 13, "font-weight": on ? 700 : 400, class: "mono", text: timesText(gain) }),
+                s("text", { x: x(i), y: base + 20, "text-anchor": "middle", "font-size": 12, class: "dim mono", text: size })
+            )
+        );
+    });
+    svg.append(s("polyline", { points: gains.map((g, i) => `${x(i)},${y(g.gain)}`).join(" "), fill: "none", stroke: css("--ink"), "stroke-width": 1.6, "pointer-events": "none" }));
+    gains.forEach((g, i) => svg.append(s("circle", { cx: x(i), cy: y(g.gain), r: 4.5, fill: css(g.size === shown ? "--accent" : "--ink"), "pointer-events": "none" })));
+    return svg;
+}
+
 function impact() {
     const compared = (speeds, from, to) => {
         const gain = speeds[to] / speeds[from];
         return { times: timesText(gain < 1 ? 1 / gain : gain), word: gain < 1 ? "slower" : "faster" };
     };
+    function drawSpread(host, device, [before, after], names) {
+        const sizes = after.speeds.map((row, i) => ({ size: row.width, runs: [before.speeds[i], row], gain: row.median / before.speeds[i].median }));
+        const top = Math.max(...sizes.flatMap(({ runs }) => runs.map((run) => run.maximum / runs[1].median)));
+        const best = sizes.reduce((a, b) => (b.gain > a.gain ? b : a));
+        const typical = compared([1, best.gain], 0, 1);
+        const slowest = compared(best.runs.map((run) => run.minimum), 0, 1);
+
+        const rows = sizes.flatMap(({ size, runs, gain }) =>
+            runs.map((run, i) => {
+                const at = (v) => (v / runs[1].median / top) * 100;
+                const range = `Slowest ${speedText(run.minimum)}, median ${speedText(run.median)}, fastest ${speedText(run.maximum)}`;
+                return [
+                    h("span", { class: "size", text: i ? "" : `${size}x${size}` }),
+                    h("span", { class: i ? "used" : "", text: names[i] }),
+                    h("div", { class: "track", title: range }, h("div", { class: "range" + (i ? " best" : ""), style: `left:${at(run.minimum)}%;width:${at(run.maximum - run.minimum)}%` }), h("div", { class: "median" + (i ? " best" : ""), style: `left:${at(run.median)}%` })),
+                    h("span", { class: "val" }, speedText(run.median) + " ", h("em", { text: i ? timesText(gain) : "" })),
+                ];
+            })
+        );
+        host.replaceChildren(
+            h("div", { class: "facts" }, h("span", { class: "lead" }, h("b", { text: typical.times }), ` ${typical.word} with pinned threads in the median run, on a ${gridText(best.size)}`), h("span", {}, h("b", { text: slowest.times }), ` ${slowest.word} in the slowest run`)),
+            h("div", { class: "bars spread" }, rows),
+            h("div", { class: "legend" }, h("span", {}, h("i", { class: "mark" }), "Median run, in generations per second"), h("span", {}, h("i", { style: "background:var(--paper-deep)" }), `Slowest to fastest of ${device.optimizations.settings.runs} runs`), device === current ? null : h("b", { text: otherDevice(device) }))
+        );
+    }
     function draw(host) {
         const { study: key, pick, labels, text } = host.dataset;
         const device = deviceWithStudy(key);
@@ -1289,36 +1339,39 @@ function impact() {
         if (host.hidden) return void host.replaceChildren();
 
         const names = variants.map((v, i) => (labels ? labels.split("|")[i] : v.name));
+        if ("spread" in host.dataset) return drawSpread(host, device, variants, names);
         const used = picked ? variants.length - 1 : variants.findIndex((v) => v.isUsed);
         const from = used === 0 ? variants.length - 1 : 0;
         const phrase = text.replace("{to}", names[used]).replace("{from}", names[from]);
-        const columns = variants[0].speeds.map((row, i) => ({ size: row.width, speeds: variants.map((v) => v.speeds[i].maximum) }));
+        const sizes = variants[0].speeds.map((row) => row.width);
+        const shown = nearest(sizes, side);
+        const speedsAt = (size) => variants.map((v) => v.speeds[sizes.indexOf(size)].maximum);
+        const speeds = speedsAt(shown);
+        const lead = compared(speeds, from, used);
+        const facts = h("div", { class: "facts" }, h("span", { class: "lead" }, h("b", { text: lead.times }), ` ${lead.word} ${phrase}, on a ${gridText(shown)}`));
 
-        const large = columns[columns.length - 1];
-        const lead = compared(large.speeds, from, used);
-        const facts = h("div", { class: "facts" }, h("span", { class: "lead" }, h("b", { text: lead.times }), ` ${lead.word} ${phrase}, on a ${gridText(large.size)}`));
-        columns.slice(0, -1).forEach((c) => {
-            const other = compared(c.speeds, from, used);
-            facts.append(h("span", {}, h("b", { text: other.times }), ` ${other.word} on a ${gridText(c.size)}`));
-        });
-
-        const charts = columns.map((c) => {
-            const top = Math.max(...c.speeds);
-            const rows = variants.map((_, i) => [
-                h("span", { class: i === used ? "used" : "", text: names[i] }),
-                h("div", { class: "track" }, h("div", { class: "fill" + (i === used ? " best" : ""), style: `width:${(c.speeds[i] / top) * 100}%` })),
-                h("span", { class: "val" }, speedText(c.speeds[i]) + " ", h("em", { text: i === from ? "" : timesText(c.speeds[i] / c.speeds[from]) })),
-            ]);
-            return h("div", {}, h("h4", { text: `${c.size}x${c.size}` }), h("div", { class: "bars" }, rows));
-        });
+        const picker = h("select", { autocomplete: "off", "aria-label": "Grid size" });
+        dropdown(picker, sizeOptions(sizes), shown, setSide);
+        const top = Math.max(...speeds);
+        const rows = variants.map((_, i) => [
+            h("span", { class: i === used ? "used" : "", text: names[i] }),
+            h("div", { class: "track" }, h("div", { class: "fill" + (i === used ? " best" : ""), style: `width:${(speeds[i] / top) * 100}%` })),
+            h("span", { class: "val" }, speedText(speeds[i]) + " ", h("em", { text: i === from ? "" : timesText(speeds[i] / speeds[from]) })),
+        ]);
+        const gains = sizes.map((size) => ({ size, gain: speedsAt(size)[used] / speedsAt(size)[from] }));
+        const charts = [
+            h("div", {}, h("div", { class: "controls" }, h("label", { class: "group" }, h("span", { text: "Grid size" }), picker)), h("div", { class: "bars" }, rows)),
+            h("div", {}, h("h4", { text: "Gain by grid size" }), gainChart(gains, shown)),
+        ];
         const legend = h("div", { class: "legend" }, picked ? null : h("span", {}, h("i", { style: "background:var(--accent)" }), "Used by the program"), h("span", { text: "Generations per second" }), device === current ? null : h("b", { text: otherDevice(device) }));
+        const hadFocus = host.contains(document.activeElement);
         host.replaceChildren(facts, h("div", { class: "impact-sizes" }, charts), legend);
+        if (hadFocus) picker.focus({ preventScroll: true });
     }
     onData(() => $$(".impact").forEach(draw));
 }
 
 function steps() {
-    let size = null;
     function draw() {
         const device = deviceWithStudy("CPU/Steps");
         $("#st-fig").hidden = !device;
@@ -1326,8 +1379,8 @@ function steps() {
 
         const { variants } = findStudy(device, "CPU/Steps");
         const sizes = variants[0].speeds.map((row) => row.width);
-        if (!sizes.includes(size)) size = sizes[sizes.length - 1];
-        seg($("#st-size"), sizes.map((n) => ({ v: n, t: `${n}x${n}` })), size, (v) => ((size = v), draw()));
+        const size = nearest(sizes, side);
+        dropdown($("#st-size"), sizeOptions(sizes), size, setSide);
 
         const speeds = variants.map((v) => v.speeds[sizes.indexOf(size)].maximum);
         const lo = Math.log(Math.min(...speeds)),

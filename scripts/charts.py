@@ -46,8 +46,8 @@ def draw_steps(data, path):
 
     figure, panels = plt.subplots(1, len(sizes), figsize=(10, 4.2), sharey=True, squeeze=False)
 
-    for position, (size, axes) in enumerate(zip(sizes, panels[0])):
-        speeds = fastest_runs(study, position)
+    for size, axes in zip(sizes, panels[0]):
+        speeds = fastest_runs(study, size)
         cells = [speed * size[0] * size[1] / 1e9 for speed in speeds]
 
         axes.plot(cells, names, color=SIZE_COLORS[0], linewidth=2, marker="o", markersize=8,
@@ -91,7 +91,7 @@ def draw_settings(data, path):
         for position, size in enumerate(sizes):
             axes.bar(
                 [x + (position - (len(sizes) - 1) / 2) * width for x in range(len(study["variants"]))],
-                [100 * speed for speed in relative_speeds(study, position)],
+                [100 * speed for speed in relative_speeds(study, size)],
                 width,
                 color=SIZE_COLORS[position],
                 edgecolor="white",

@@ -2,21 +2,30 @@ import statistics
 
 from devices import clean_name
 
+CHARTED_SIZES = ((1024, 1024), (16384, 16384))
+
 
 def size_name(size):
     return f"{size[0]}x{size[1]}"
 
 
 def sizes_of(data):
-    return [(row["width"], row["height"]) for row in data["studies"][0]["variants"][0]["speeds"]]
+    speeds = data["studies"][0]["variants"][0]["speeds"]
+
+    return [size for row in speeds if (size := (row["width"], row["height"])) in CHARTED_SIZES]
 
 
-def fastest_runs(study, position):
-    return [variant["speeds"][position]["maximum"] for variant in study["variants"]]
+def fastest_runs(study, size):
+    return [
+        row["maximum"]
+        for variant in study["variants"]
+        for row in variant["speeds"]
+        if (row["width"], row["height"]) == size
+    ]
 
 
-def relative_speeds(study, position):
-    speeds = fastest_runs(study, position)
+def relative_speeds(study, size):
+    speeds = fastest_runs(study, size)
     used = next(i for i, variant in enumerate(study["variants"]) if variant["isUsed"])
 
     return [speed / speeds[used] for speed in speeds]
@@ -59,13 +68,13 @@ def print_studies(data):
 
         columns = []
 
-        for position in range(len(sizes)):
-            speeds = fastest_runs(study, position)
+        for size in sizes:
+            speeds = fastest_runs(study, size)
 
             if study["isCumulative"]:
                 notes = step_gains(speeds)
             else:
-                notes = [f"{speed:.0%}" for speed in relative_speeds(study, position)]
+                notes = [f"{speed:.0%}" for speed in relative_speeds(study, size)]
 
             columns.append([f"{speed:,.4g}" if speed < 100 else f"{speed:,.0f}" for speed in speeds])
             columns.append(notes)

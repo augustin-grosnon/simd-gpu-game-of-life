@@ -33,7 +33,7 @@ constexpr auto runsPerPass = 3;
 
 constexpr auto secondsPerRun = 0.05;
 
-constexpr auto gridSizes = std::to_array({1024, 16384});
+constexpr auto gridSizes = std::to_array({512, 1024, 2048, 4096, 8192, 16384});
 
 using Options = std::variant<Life::CpuOptions, Life::GpuOptions>;
 

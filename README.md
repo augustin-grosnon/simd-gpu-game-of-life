@@ -57,7 +57,7 @@ Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensio
 | `./scripts/fix.sh` | Fixes lint findings and formatting |
 | `./scripts/check.sh` | Checks formatting and lint, then runs the tests |
 
-On Windows, run `python scripts/benchmark.py`. The scripts need matplotlib to draw the charts. The benchmark takes about 10 minutes and the optimizations about 2. Plug in laptops and close other programs first.
+On Windows, run `python scripts/benchmark.py`. The scripts need matplotlib to draw the charts. The benchmark takes about 10 minutes and the optimizations about 4. Plug in laptops and close other programs first.
 
 Each device has a folder in [benchmarks/results](benchmarks/results), named after its processor. It holds `benchmark.json`, `optimizations.json` or both, and new results replace the previous ones of the same device. A device is recognized by its processor, graphics cards and operating system.
 

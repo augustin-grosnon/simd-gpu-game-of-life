@@ -1153,6 +1153,22 @@ footer {
     margin-top: 14px;
 }
 
+.gains .column {
+    cursor: pointer;
+}
+
+.gains .column rect {
+    fill: transparent;
+}
+
+.gains .column:hover rect {
+    fill: rgba(0, 0, 0, 0.09);
+}
+
+.gains .column.on rect {
+    fill: var(--accent-soft);
+}
+
 .impact .legend {
     gap: 4px 20px;
 }
@@ -1181,6 +1197,50 @@ footer {
     grid-template-columns: 220px minmax(0, 1fr) 150px;
 }
 
+.impact .bars.spread {
+    grid-template-columns: 90px 84px minmax(0, 1fr) 130px;
+    margin-top: 14px;
+}
+
+.spread .size {
+    color: var(--dim);
+}
+
+.spread > :nth-child(8n + 5),
+.spread > :nth-child(8n + 6),
+.spread > :nth-child(8n + 7),
+.spread > :nth-child(8n) {
+    margin-bottom: 10px;
+}
+
+.spread .range {
+    position: absolute;
+    height: 100%;
+    background: var(--paper-deep);
+}
+
+.spread .range.best {
+    background: var(--accent-soft);
+}
+
+.spread .median {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 3px;
+    margin-left: -1px;
+    background: var(--ink);
+}
+
+.spread .median.best {
+    background: var(--accent);
+}
+
+.legend i.mark {
+    width: 3px;
+    background: var(--ink);
+}
+
 .bars.devices {
     grid-template-columns: 240px minmax(0, 1fr) 150px;
 }
@@ -1188,6 +1248,19 @@ footer {
 @media (max-width: 960px) {
     .impact-sizes {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .impact .bars.spread {
+        grid-template-columns: 74px minmax(0, 1fr) 126px;
+        gap: 6px 8px;
+    }
+
+    .spread .size {
+        grid-column: 1 / -1;
+    }
+
+    .spread .size:empty {
+        display: none;
     }
 
     .bars.steps,

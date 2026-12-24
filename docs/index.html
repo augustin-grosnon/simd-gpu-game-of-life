@@ -275,8 +275,8 @@
     </div>
     <div class="fig">
         <h3>Speed with pinned threads</h3>
-        <p class="note" style="margin:0 0 12px">Without pinning, a thread can move away from the core that has its rows in cache, or share a core with another thread. The chart shows the fastest runs, where this rarely happens. Pinning mainly avoids slow runs.</p>
-        <div class="impact" data-study="CPU/Pinned threads" data-text="with pinned threads" data-labels="Not pinned|Pinned"></div>
+        <p class="note" style="margin:0 0 12px">Without pinning, a thread can move away from the core that has its rows in cache, or share a core with another thread. This slows down some runs, by an amount that depends on the grid size. Each grid size has its own scale.</p>
+        <div class="impact" data-study="CPU/Pinned threads" data-labels="Not pinned|Pinned" data-spread></div>
     </div>
     <div class="src"><a href="https://github.com/augustin-grosnon/simd-gpu-game-of-life/blob/main/src/Cpu/CpuEngine.cpp">CpuEngine.cpp</a></div>
 </section>
@@ -306,7 +306,7 @@
     <p class="note">Near the border between two bands, rows depend on the other thread. Each band stops one row earlier per generation, and the second phase fills the triangle that is left.</p>
     <div class="fig">
         <h3>Speed by generations per pass</h3>
-        <p class="note" style="margin:0 0 12px">With 1 generation per pass, the whole grid is read again for every generation. A grid of 1024x1024 cells fits in the cache, so reading it again costs less.</p>
+        <p class="note" style="margin:0 0 12px">With 1 generation per pass, the whole grid is read again for every generation. Small grids fit in the cache, so reading them again costs less.</p>
         <div class="impact" data-study="CPU/Generations per pass" data-text="with {to} generations per pass than with {from}"></div>
     </div>
     <div class="fig">
@@ -412,7 +412,7 @@
     <div class="fig" id="st-fig">
         <h3>What each CPU optimization adds</h3>
         <div class="controls">
-            <div class="group"><span>Grid size</span><div class="seg" id="st-size"></div></div>
+            <label class="group"><span>Grid size</span><select autocomplete="off" id="st-size"></select></label>
         </div>
         <div class="facts" style="margin:0 0 16px"><span class="lead">The last version is <b id="st-total"></b> faster than the first</span></div>
         <div class="bars steps" id="st-bars"></div>
