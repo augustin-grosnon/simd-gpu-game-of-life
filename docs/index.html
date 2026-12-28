@@ -263,7 +263,7 @@
         </div>
     </div>
     <p class="note">The program starts one thread per physical core. <span data-needs="device">The <span class="device-name"></span> has <span class="device-cores"></span>.</span> Each thread is pinned to its core, so the operating system does not move it. The second hardware thread of a core (hyper-threading) shares its execution units, so it is left idle. Hover a band or a core to see the link.</p>
-    <p class="note">Some processors mix fast performance cores with slower efficiency cores. The program times each core and gives the slower ones fewer rows, so that all of them finish at about the same time.</p>
+    <p class="note">Some processors mix fast performance cores with slower efficiency cores. The program times each core and gives the slower ones fewer rows, so that all of them finish at about the same time. On small grids the bands stay almost equal, because a band with too few rows allows fewer generations per pass.</p>
     <div class="fig">
         <h3>Speed by number of threads</h3>
         <p class="note" style="margin:0 0 12px">The cores share the memory and the power limit of the processor, so the speed grows less than the number of threads. Performance cores are used first.</p>

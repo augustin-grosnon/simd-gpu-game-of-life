@@ -2,7 +2,7 @@
 
 Conway's Game of Life in C++23, written to compare the same algorithm on a CPU and a GPU.
 
-The [walkthrough page](https://augustin-grosnon.github.io/simd-gpu-game-of-life/) explains each optimization with an example you can change, and charts the benchmark results.
+See the [walkthrough page](https://augustin-grosnon.github.io/simd-gpu-game-of-life/) for interactive examples of each optimization and charts of the benchmark results.
 
 ![The viewer running a random grid](docs/viewer.png)
 
@@ -38,7 +38,7 @@ CPU engines use one thread per physical core, efficiency cores included, except 
 
 **Several generations per pass.** Reading a large grid from memory takes longer than computing it, so both engines compute up to 32 generations each time they read a cell.
 
-**CPU.** The same [kernel](src/Cpu/StepRowsKernel.hpp) is compiled for 1, 4 or 8 blocks at a time (64-bit, AVX2, AVX-512), and the best version is chosen at run time. AVX-512 also needs VBMI2, whose instructions shift across two blocks at once. Each thread is pinned to its own physical core and [owns a band of rows](src/Cpu/CpuEngine.cpp). It advances a few rows by 32 generations while they are still in its cache, then moves on. The rows along the edge of two bands are completed in a second phase, so threads only wait for each other twice per pass. On a processor with performance and efficiency cores, the program times each core and gives the slower ones fewer rows.
+**CPU.** The same [kernel](src/Cpu/StepRowsKernel.hpp) is compiled for 1, 4 or 8 blocks at a time (64-bit, AVX2, AVX-512), and the best version is chosen at run time. AVX-512 also needs VBMI2, whose instructions shift across two blocks at once. Each thread is pinned to its own physical core and [owns a band of rows](src/Cpu/CpuEngine.cpp). It advances a few rows by 32 generations while they are still in its cache, then moves on. The rows along the edge of two bands are completed in a second phase, so threads only wait for each other twice per pass. On a processor with performance and efficiency cores, the program times each core and gives the slower ones fewer rows. Each band keeps enough rows for a full pass, so the bands of a small grid stay almost equal.
 
 **GPU.** Each work-group of the [OpenCL kernel](src/Gpu/Step.cl) loads a column of 512 rows, with half a block of extra cells on each side. Its work-items keep 8 rows each in private memory, and only share their edges through local memory. The wrong results spread inward from the edges by one cell per generation, so the middle of the column is still right after 32 generations, and only that part is written.
 
@@ -59,7 +59,7 @@ Requires Linux or Windows, CMake 3.25, a C++23 compiler with GNU vector extensio
 
 On Windows, run `python scripts/benchmark.py`. The scripts need matplotlib to draw the charts. The benchmark takes about 10 minutes and the optimizations about 4. Plug in laptops and close other programs first.
 
-Each device has a folder in [benchmarks/results](benchmarks/results), named after its processor. It holds `benchmark.json`, `optimizations.json` or both, and new results replace the previous ones of the same device. A device is recognized by its processor, graphics cards and operating system.
+Each device has a folder in [benchmarks/results](benchmarks/results), named after its processor. It holds `benchmark.json`, `optimizations.json` or both, and new results replace the previous ones of the same device. Both files also hold the processor, core counts and cache sizes. A device is recognized by its processor, graphics cards and operating system.
 
 `fix.sh` and `check.sh` need clang-format and clang-tidy 22.
 
