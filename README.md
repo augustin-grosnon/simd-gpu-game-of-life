@@ -14,13 +14,13 @@ Median generations per second on a 16384x16384 grid. Each device is named after 
 | CPU | Cores | AVX-512 | AVX2 | 64-bit | 64-bit, 1 thread |
 | --- | --- | ---: | ---: | ---: | ---: |
 | [Core i5-1135G7](benchmarks/results/core-i5-1135g7) | 4 | 1,777 | 756 | 186 | 52 |
-| [Core i9-14900K](benchmarks/results/core-i9-14900k) | 24 | - | 2,609 | 287 | 120 |
+| [Core i9-14900K](benchmarks/results/core-i9-14900k) | 8 performance and 16 efficiency | - | 3,830 | 931 | 120 |
 | [Ryzen 7 7700X](benchmarks/results/ryzen-7-7700x) | 8 | 4,472 | 2,834 | 472 | 63 |
 
 | GPU | Device | Speed |
 | --- | --- | ---: |
 | NVIDIA GeForce RTX 5080 | [Ryzen 7 7700X](benchmarks/results/ryzen-7-7700x) | 46,036 |
-| gfx1201 | [Core i9-14900K](benchmarks/results/core-i9-14900k) | 28,962 |
+| gfx1201 | [Core i9-14900K](benchmarks/results/core-i9-14900k) | 29,129 |
 | Intel Iris Xe Graphics | [Core i5-1135G7](benchmarks/results/core-i5-1135g7) | 1,459 |
 | gfx1036 | [Ryzen 7 7700X](benchmarks/results/ryzen-7-7700x) | 660 |
 | Mesa Intel Graphics (RPL-S) | [Core i9-14900K](benchmarks/results/core-i9-14900k) | 368 |

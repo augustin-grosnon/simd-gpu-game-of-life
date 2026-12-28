@@ -4,6 +4,7 @@
     "cpu": "Intel Core i9-14900K",
     "logicalProcessors": 32,
     "physicalCores": 24,
+    "efficiencyCores": 16,
     "l1dBytes": 49152,
     "l2Bytes": 2097152,
     "l3Bytes": 37748736,
@@ -21,321 +22,321 @@
       "engine": "CPU AVX2",
       "width": 512,
       "height": 512,
-      "median": 201481.3,
-      "minimum": 130418.2,
-      "maximum": 699253.3
+      "median": 507481.425,
+      "minimum": 157110.24,
+      "maximum": 707840.875
     },
     {
       "engine": "CPU 64-bit",
       "width": 512,
       "height": 512,
-      "median": 194612.2,
-      "minimum": 194239.6,
-      "maximum": 194825.7
+      "median": 198089.067,
+      "minimum": 197307.887,
+      "maximum": 198669.002
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 512,
       "height": 512,
-      "median": 153006.6,
-      "minimum": 151409.2,
-      "maximum": 154491.9
+      "median": 151193.54,
+      "minimum": 150860.031,
+      "maximum": 152216.386
     },
     {
       "engine": "GPU gfx1201",
       "width": 512,
       "height": 512,
-      "median": 2596714.7,
-      "minimum": 2572003.9,
-      "maximum": 2646602.3
+      "median": 2639976.057,
+      "minimum": 2583825.764,
+      "maximum": 2648434.08
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 512,
       "height": 512,
-      "median": 116878.1,
-      "minimum": 116766.3,
-      "maximum": 117028.5
+      "median": 117544.916,
+      "minimum": 117521.286,
+      "maximum": 117582.687
     },
     {
       "engine": "CPU AVX2",
       "width": 1024,
       "height": 1024,
-      "median": 448521.0,
-      "minimum": 442706.6,
-      "maximum": 450669.9
+      "median": 446964.188,
+      "minimum": 444920.513,
+      "maximum": 448015.53
     },
     {
       "engine": "CPU 64-bit",
       "width": 1024,
       "height": 1024,
-      "median": 56722.5,
-      "minimum": 56623.0,
-      "maximum": 56753.7
+      "median": 57753.12,
+      "minimum": 57715.361,
+      "maximum": 57801.959
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 1024,
       "height": 1024,
-      "median": 63481.0,
-      "minimum": 63302.7,
-      "maximum": 63683.7
+      "median": 63302.003,
+      "minimum": 63234.996,
+      "maximum": 63481.041
     },
     {
       "engine": "GPU gfx1201",
       "width": 1024,
       "height": 1024,
-      "median": 2404305.1,
-      "minimum": 2309003.8,
-      "maximum": 2491938.9
+      "median": 2507199.861,
+      "minimum": 2489200.064,
+      "maximum": 2530489.998
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 1024,
       "height": 1024,
-      "median": 29934.7,
-      "minimum": 29902.3,
-      "maximum": 29968.8
+      "median": 30110.813,
+      "minimum": 29886.535,
+      "maximum": 30120.911
     },
     {
       "engine": "CPU AVX2",
       "width": 2048,
       "height": 2048,
-      "median": 136664.7,
-      "minimum": 133255.6,
-      "maximum": 136981.8
+      "median": 174835.197,
+      "minimum": 173052.9,
+      "maximum": 176019.525
     },
     {
       "engine": "CPU 64-bit",
       "width": 2048,
       "height": 2048,
-      "median": 15107.6,
-      "minimum": 15023.7,
-      "maximum": 15200.3
+      "median": 19295.201,
+      "minimum": 19273.494,
+      "maximum": 19353.58
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 2048,
       "height": 2048,
-      "median": 20880.5,
-      "minimum": 20868.4,
-      "maximum": 20915.8
+      "median": 20844.209,
+      "minimum": 20832.768,
+      "maximum": 20871.156
     },
     {
       "engine": "GPU gfx1201",
       "width": 2048,
       "height": 2048,
-      "median": 593305.8,
-      "minimum": 529524.3,
-      "maximum": 676646.1
+      "median": 648775.498,
+      "minimum": 568649.713,
+      "maximum": 672073.816
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 2048,
       "height": 2048,
-      "median": 7487.7,
-      "minimum": 7479.4,
-      "maximum": 7495.7
+      "median": 7550.793,
+      "minimum": 7534.642,
+      "maximum": 7593.815
     },
     {
       "engine": "CPU AVX2",
       "width": 4096,
       "height": 4096,
-      "median": 38233.6,
-      "minimum": 38118.4,
-      "maximum": 38485.8
+      "median": 51301.658,
+      "minimum": 50910.456,
+      "maximum": 52064.083
     },
     {
       "engine": "CPU 64-bit",
       "width": 4096,
       "height": 4096,
-      "median": 4099.2,
-      "minimum": 4097.7,
-      "maximum": 4104.8
+      "median": 9206.164,
+      "minimum": 9194.624,
+      "maximum": 9215.89
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 4096,
       "height": 4096,
-      "median": 5425.4,
-      "minimum": 5423.5,
-      "maximum": 5428.9
+      "median": 5425.382,
+      "minimum": 5423.663,
+      "maximum": 5428.129
     },
     {
       "engine": "GPU gfx1201",
       "width": 4096,
       "height": 4096,
-      "median": 298634.1,
-      "minimum": 264429.3,
-      "maximum": 312563.1
+      "median": 290878.288,
+      "minimum": 283449.017,
+      "maximum": 314569.139
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 4096,
       "height": 4096,
-      "median": 1909.1,
-      "minimum": 1908.7,
-      "maximum": 1911.9
+      "median": 1923.919,
+      "minimum": 1921.167,
+      "maximum": 1926.833
     },
     {
       "engine": "CPU AVX2",
       "width": 8192,
       "height": 8192,
-      "median": 9746.9,
-      "minimum": 9742.1,
-      "maximum": 9759.8
+      "median": 13973.436,
+      "minimum": 13759.306,
+      "maximum": 14036.219
     },
     {
       "engine": "CPU 64-bit",
       "width": 8192,
       "height": 8192,
-      "median": 1088.1,
-      "minimum": 1081.3,
-      "maximum": 1092.3
+      "median": 3169.451,
+      "minimum": 3160.218,
+      "maximum": 3173.45
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 8192,
       "height": 8192,
-      "median": 1438.8,
-      "minimum": 1438.5,
-      "maximum": 1439.1
+      "median": 1438.943,
+      "minimum": 1438.183,
+      "maximum": 1439.366
     },
     {
       "engine": "GPU gfx1201",
       "width": 8192,
       "height": 8192,
-      "median": 112372.0,
-      "minimum": 108396.2,
-      "maximum": 112935.0
+      "median": 113093.614,
+      "minimum": 112325.049,
+      "maximum": 113803.91
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 8192,
       "height": 8192,
-      "median": 207.8,
-      "minimum": 207.5,
-      "maximum": 207.9
+      "median": 484.553,
+      "minimum": 484.142,
+      "maximum": 484.811
     },
     {
       "engine": "CPU AVX2",
       "width": 16384,
       "height": 16384,
-      "median": 2608.9,
-      "minimum": 2603.4,
-      "maximum": 2611.7
+      "median": 3829.757,
+      "minimum": 3822.599,
+      "maximum": 3850.231
     },
     {
       "engine": "CPU 64-bit",
       "width": 16384,
       "height": 16384,
-      "median": 287.0,
-      "minimum": 285.2,
-      "maximum": 288.0
+      "median": 930.795,
+      "minimum": 929.79,
+      "maximum": 933.025
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 16384,
       "height": 16384,
-      "median": 368.1,
-      "minimum": 368.0,
-      "maximum": 368.1
+      "median": 368.023,
+      "minimum": 367.961,
+      "maximum": 368.123
     },
     {
       "engine": "GPU gfx1201",
       "width": 16384,
       "height": 16384,
-      "median": 28961.7,
-      "minimum": 28383.1,
-      "maximum": 29041.0
+      "median": 29128.751,
+      "minimum": 29021.729,
+      "maximum": 29147.728
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 16384,
       "height": 16384,
-      "median": 120.0,
-      "minimum": 119.8,
-      "maximum": 120.1
+      "median": 120.236,
+      "minimum": 120.142,
+      "maximum": 120.292
     },
     {
       "engine": "CPU AVX2",
       "width": 32768,
       "height": 32768,
-      "median": 669.6,
-      "minimum": 668.9,
-      "maximum": 670.4
+      "median": 1009.758,
+      "minimum": 1003.924,
+      "maximum": 1011.869
     },
     {
       "engine": "CPU 64-bit",
       "width": 32768,
       "height": 32768,
-      "median": 72.6,
-      "minimum": 71.8,
-      "maximum": 72.9
+      "median": 254.225,
+      "minimum": 253.589,
+      "maximum": 254.407
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 32768,
       "height": 32768,
-      "median": 92.2,
-      "minimum": 92.2,
-      "maximum": 92.3
+      "median": 92.22,
+      "minimum": 92.189,
+      "maximum": 92.246
     },
     {
       "engine": "GPU gfx1201",
       "width": 32768,
       "height": 32768,
-      "median": 6557.7,
-      "minimum": 6527.5,
-      "maximum": 6653.5
+      "median": 6669.741,
+      "minimum": 6646.048,
+      "maximum": 6687.636
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 32768,
       "height": 32768,
-      "median": 30.2,
-      "minimum": 30.1,
-      "maximum": 30.2
+      "median": 30.194,
+      "minimum": 30.178,
+      "maximum": 30.21
     },
     {
       "engine": "CPU AVX2",
       "width": 65536,
       "height": 65536,
-      "median": 160.5,
-      "minimum": 160.2,
-      "maximum": 160.6
+      "median": 252.139,
+      "minimum": 250.9,
+      "maximum": 253.052
     },
     {
       "engine": "CPU 64-bit",
       "width": 65536,
       "height": 65536,
-      "median": 18.2,
-      "minimum": 18.1,
-      "maximum": 18.2
+      "median": 65.693,
+      "minimum": 65.393,
+      "maximum": 65.828
     },
     {
       "engine": "GPU Mesa Intel(R) Graphics (RPL-S)",
       "width": 65536,
       "height": 65536,
-      "median": 21.8,
-      "minimum": 21.8,
-      "maximum": 21.8
+      "median": 21.815,
+      "minimum": 21.807,
+      "maximum": 21.829
     },
     {
       "engine": "GPU gfx1201",
       "width": 65536,
       "height": 65536,
-      "median": 1622.3,
-      "minimum": 1606.5,
-      "maximum": 1639.9
+      "median": 1641.371,
+      "minimum": 1634.181,
+      "maximum": 1644.718
     },
     {
       "engine": "CPU 64-bit, 1 thread",
       "width": 65536,
       "height": 65536,
-      "median": 7.6,
-      "minimum": 7.5,
-      "maximum": 7.6
+      "median": 7.572,
+      "minimum": 7.569,
+      "maximum": 7.575
     }
   ]
 }
