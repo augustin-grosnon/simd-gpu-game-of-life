@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 
+import argparse
 import ctypes
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from devices import KINDS, ROOT, store
+from studies import print_studies, slowdown, spread
+
+TARGETS = {"benchmark": "benchmark", "optimizations": "benchmark-optimizations"}
 
 IS_WINDOWS = sys.platform == "win32"
 
@@ -39,29 +43,48 @@ def run(*command):
     subprocess.run(command, cwd=ROOT, check=True)
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit("Usage: benchmark.py <machine>, with a machine listed in README.md such as laptop")
-
-    machine = sys.argv[1]
-
+def measure(target):
     if on_battery():
         sys.exit("Plug in the machine first, the battery limits its speed")
 
     preset = "release-windows" if IS_WINDOWS else "release"
-    program = ROOT / "build" / "release" / ("benchmark.exe" if IS_WINDOWS else "benchmark")
+    program = ROOT / "build" / "release" / (f"{target}.exe" if IS_WINDOWS else target)
 
     run("cmake", "--preset", preset, "-DGAME_OF_LIFE_BUILD_VIEWER=OFF")
-    run("cmake", "--build", "--preset", preset, "--target", "benchmark")
+    run("cmake", "--build", "--preset", preset, "--target", target)
 
     output = subprocess.run([str(program)], cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True)
-    data = json.loads(output.stdout)
 
-    folder = ROOT / "benchmarks" / "results"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{machine}.json").write_text(json.dumps(data, indent=2) + "\n", newline="\n")
+    return json.loads(output.stdout)
 
-    run(sys.executable, "scripts/report.py", machine)
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Measure this device, save the results and update the README and the page."
+    )
+    parser.add_argument(
+        "kinds",
+        nargs="*",
+        metavar="benchmark | optimizations",
+        help="what to measure, both by default",
+    )
+    kinds = parser.parse_args().kinds or KINDS
+
+    if unknown := set(kinds) - set(KINDS):
+        parser.error(f"unknown measurement: {', '.join(sorted(unknown))}")
+
+    for kind in kinds:
+        data = measure(TARGETS[kind])
+
+        print(f"Saved {store(data).relative_to(ROOT)}")
+
+        if kind == "optimizations":
+            print_studies(data)
+
+        if (spread(data) if kind == "benchmark" else slowdown(data)) > 0.1:
+            print("Unstable results: close other programs and run it again", file=sys.stderr)
+
+    run(sys.executable, "scripts/report.py")
 
 
 if __name__ == "__main__":

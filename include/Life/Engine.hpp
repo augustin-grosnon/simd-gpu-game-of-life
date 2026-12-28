@@ -35,6 +35,8 @@ public:
     virtual auto grid() -> const Grid& = 0;
 };
 
+struct Profile;
+
 struct EngineOption
 {
     std::string name;
@@ -44,6 +46,9 @@ struct EngineOption
 
 [[nodiscard]]
 auto availableEngines() -> std::vector<EngineOption>;
+
+[[nodiscard]]
+auto availableEngines(const Profile& profile) -> std::vector<EngineOption>;
 
 } // namespace Life
 

@@ -8,6 +8,13 @@
 namespace Life
 {
 
+struct Core
+{
+    int processor = 0;
+
+    bool isEfficiency = false;
+};
+
 struct SystemInfo
 {
     std::string os;
@@ -17,6 +24,8 @@ struct SystemInfo
     int logicalProcessors = 0;
 
     int physicalCores = 0;
+
+    int efficiencyCores = 0;
 
     std::uint64_t l1dBytes = 0;
 
@@ -28,8 +37,9 @@ struct SystemInfo
 [[nodiscard]]
 auto systemInfo() -> SystemInfo;
 
+// * performance cores come first.
 [[nodiscard]]
-auto physicalCores() -> std::vector<int>;
+auto physicalCores() -> std::vector<Core>;
 
 auto pinCurrentThread(int processor) -> void;
 
